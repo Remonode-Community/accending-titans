@@ -8,6 +8,7 @@ import type {
   FeatureMapResponse,
   LandingContent,
   SiteContact,
+  SiteDocuments,
 } from '@/types/platform-settings.types';
 
 class PlatformSettingsService {
@@ -25,7 +26,7 @@ class PlatformSettingsService {
 
   /** GET /site-settings — public support details and landing-page content. */
   async getSiteSettings(): Promise<
-    ApiResponse<{ contact: SiteContact; landing?: LandingContent }>
+    ApiResponse<{ contact: SiteContact; landing?: LandingContent; documents?: SiteDocuments }>
   > {
     return apiClient.get('/site-settings');
   }
@@ -80,6 +81,13 @@ class PlatformSettingsService {
     landing: LandingContent
   ): Promise<ApiResponse<{ landing: LandingContent }>> {
     return apiClient.put('/admin/platform-settings/landing', landing);
+  }
+
+  /** PUT /admin/platform-settings/documents — About, FAQ, Terms and Privacy copy. */
+  async adminUpdateDocuments(
+    documents: SiteDocuments
+  ): Promise<ApiResponse<{ documents: SiteDocuments }>> {
+    return apiClient.put('/admin/platform-settings/documents', documents);
   }
 }
 

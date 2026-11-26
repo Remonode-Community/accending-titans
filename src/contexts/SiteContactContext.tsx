@@ -5,8 +5,10 @@ import { platformSettingsService } from '@/services/platform-settings.service';
 import {
   DEFAULT_SITE_CONTACT,
   DEFAULT_LANDING_CONTENT,
+  DEFAULT_DOCUMENTS,
   type LandingContent,
   type SiteContact,
+  type SiteDocuments,
 } from '@/types/platform-settings.types';
 
 /**
@@ -25,10 +27,12 @@ import {
  */
 const SiteContactContext = createContext<SiteContact>(DEFAULT_SITE_CONTACT);
 const LandingContentContext = createContext<LandingContent>(DEFAULT_LANDING_CONTENT);
+const DocumentsContext = createContext<SiteDocuments>(DEFAULT_DOCUMENTS);
 
 export function SiteContactProvider({ children }: { children: React.ReactNode }) {
   const [contact, setContact] = useState<SiteContact>(DEFAULT_SITE_CONTACT);
   const [landing, setLanding] = useState<LandingContent>(DEFAULT_LANDING_CONTENT);
+  const [documents, setDocuments] = useState<SiteDocuments>(DEFAULT_DOCUMENTS);
 
   useEffect(() => {
     let active = true;
@@ -38,6 +42,7 @@ export function SiteContactProvider({ children }: { children: React.ReactNode })
         const response = await platformSettingsService.getSiteSettings();
         const nextContact = response.data?.contact;
         const nextLanding = response.data?.landing;
+        const nextDocuments = response.data?.documents;
 
         if (!active || !response.success) return;
 
@@ -50,6 +55,15 @@ export function SiteContactProvider({ children }: { children: React.ReactNode })
           setLanding({
             hero: { ...DEFAULT_LANDING_CONTENT.hero, ...nextLanding.hero },
             showcase: { ...DEFAULT_LANDING_CONTENT.showcase, ...nextLanding.showcase },
+          });
+        }
+
+        if (nextDocuments) {
+          setDocuments({
+            about: { ...DEFAULT_DOCUMENTS.about, ...nextDocuments.about },
+            faq: { ...DEFAULT_DOCUMENTS.faq, ...nextDocuments.faq },
+            terms: { ...DEFAULT_DOCUMENTS.terms, ...nextDocuments.terms },
+            privacy: { ...DEFAULT_DOCUMENTS.privacy, ...nextDocuments.privacy },
           });
         }
       } catch {
@@ -68,7 +82,9 @@ export function SiteContactProvider({ children }: { children: React.ReactNode })
   return (
     <SiteContactContext.Provider value={contact}>
       <LandingContentContext.Provider value={landing}>
-        {children}
+        <DocumentsContext.Provider value={documents}>
+          {children}
+        </DocumentsContext.Provider>
       </LandingContentContext.Provider>
     </SiteContactContext.Provider>
   );
@@ -81,4 +97,9 @@ export function useSiteContact(): SiteContact {
 /** Hero copy and the showcase strip, editable from the admin settings screen. */
 export function useLandingContent(): LandingContent {
   return useContext(LandingContentContext);
+}
+
+/** About Us, FAQ, Terms and Privacy copy, editable from the admin screen. */
+export function useSiteDocuments(): SiteDocuments {
+  return useContext(DocumentsContext);
 }

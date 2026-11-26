@@ -134,6 +134,7 @@ export interface AdminPlatformSettings {
   birthday_notifications: BirthdayNotificationSettings;
   contact?: SiteContact;
   landing?: LandingContent;
+  documents?: SiteDocuments;
 }
 
 /* ────────────────────────────────────────────
@@ -308,6 +309,441 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
         industry: 'E-Commerce',
       },
     ],
+  },
+};
+
+/* ────────────────────────────────────────────
+ * Public information pages
+ * ──────────────────────────────────────────── */
+
+/** A titled block of copy, used for the about-page cards. */
+export interface DocumentCard {
+  title: string;
+  body: string;
+}
+
+/** One numbered section of a legal page. */
+export interface DocumentSection {
+  title: string;
+  /** Paragraphs separated by blank lines. */
+  body: string;
+  bullets: string[];
+}
+
+export interface FaqQuestion {
+  question: string;
+  answer: string;
+}
+
+export interface FaqCategory {
+  title: string;
+  questions: FaqQuestion[];
+}
+
+export interface AboutDocument {
+  title: string;
+  title_accent: string;
+  intro: string;
+  values_heading: string;
+  values_subheading: string;
+  values: DocumentCard[];
+  story_heading: string;
+  story_heading_accent: string;
+  /** Paragraphs separated by blank lines. */
+  story_body: string;
+  why_heading: string;
+  why_subheading: string;
+  why_items: DocumentCard[];
+  mission_heading: string;
+  mission_heading_accent: string;
+  mission_subheading: string;
+  mission_items: DocumentCard[];
+}
+
+export interface FaqDocument {
+  eyebrow: string;
+  title: string;
+  title_accent: string;
+  intro: string;
+  categories: FaqCategory[];
+  cta_heading: string;
+  cta_body: string;
+}
+
+export interface LegalDocument {
+  title: string;
+  title_accent: string;
+  intro: string;
+  last_updated: string;
+  sections: DocumentSection[];
+  cta_heading: string;
+  cta_body: string;
+}
+
+export interface SiteDocuments {
+  about: AboutDocument;
+  faq: FaqDocument;
+  terms: LegalDocument;
+  privacy: LegalDocument;
+}
+
+/**
+ * Rendered before the public request resolves (and when it fails), and by the
+ * admin editor before its payload arrives. Mirrors the backend defaults.
+ */
+export const DEFAULT_DOCUMENTS: SiteDocuments = {
+  about: {
+    title: 'Building the Future of Business',
+    title_accent: 'Networking and Growth',
+    intro:
+      "We're creating the world's most trusted platform where entrepreneurs, business owners, and professionals connect, showcase their expertise, and grow together.",
+    values_heading: 'Our Core Values',
+    values_subheading: 'What guides everything we do',
+    values: [
+      {
+        title: 'Community First',
+        body: 'We build for our members. Their success is our success. Every feature, every decision prioritizes community value.',
+      },
+      {
+        title: 'Authentic Growth',
+        body: 'We believe in real connections and sustainable business growth. No shortcuts, no superficial metrics—just genuine opportunity.',
+      },
+      {
+        title: 'Trust & Transparency',
+        body: 'Your data is sacred. We maintain highest standards of security, privacy, and transparent communication with our community.',
+      },
+    ],
+    story_heading: 'From Idea to',
+    story_heading_accent: 'Community Movement',
+    story_body:
+      "In 2024, our founders observed a critical gap in Africa's business ecosystem. Talented entrepreneurs were struggling to find reliable networks, lacking visibility for their products, and missing opportunities for meaningful collaboration.\n\nThey envisioned a platform where any business owner—regardless of size or location—could access a thriving community of like-minded professionals, showcase their work, and unlock real growth opportunities.\n\nWhat started as a simple idea has transformed into a thriving community of 10,000+ entrepreneurs across Africa. Every day, our members are making meaningful connections, closing deals, and building sustainable businesses together.\n\nToday, we're not just building a platform—we're building a movement for entrepreneurial empowerment.",
+    why_heading: 'Why Choose Our Community?',
+    why_subheading: 'Built for real entrepreneurs who want real results',
+    why_items: [
+      {
+        title: 'Vetted Members',
+        body: "Every member is verified. You're networking with serious entrepreneurs, not tire-kickers.",
+      },
+      {
+        title: 'Instant Visibility',
+        body: 'Your business catalogue reaches 10K+ qualified members actively looking for products and services.',
+      },
+      {
+        title: 'Real Opportunities',
+        body: 'Referrals, partnerships, job openings, and collaborations—tangible growth for your business.',
+      },
+      {
+        title: 'Organized Platform',
+        body: 'Intuitive interface designed specifically for business networking. No clutter, no noise.',
+      },
+      {
+        title: 'Member Recognition',
+        body: 'Birthday rewards, featured profiles, and recognition badges keep your business top-of-mind.',
+      },
+      {
+        title: 'Community Support',
+        body: 'Active community forums, expert guidance, and member-to-member support 24/7.',
+      },
+      {
+        title: 'Direct Connection',
+        body: 'WhatsApp integration and in-app messaging for seamless professional communication.',
+      },
+      {
+        title: 'Growth Analytics',
+        body: 'Track your visibility, referrals, and ROI with detailed member analytics dashboards.',
+      },
+    ],
+    mission_heading: 'Our',
+    mission_heading_accent: 'Mission & Impact',
+    mission_subheading: 'Creating lasting change in African entrepreneurship',
+    mission_items: [
+      {
+        title: 'Entrepreneur Empowerment',
+        body: 'We level the playing field. Giving small business owners access to the same networking and visibility tools as large corporations.',
+      },
+      {
+        title: 'Economic Growth',
+        body: 'Supporting sustainable business growth across Africa. When our members succeed, local economies grow stronger.',
+      },
+      {
+        title: 'Community Building',
+        body: 'Beyond transactions, we foster genuine relationships. Real friendships, real partnerships, real community.',
+      },
+    ],
+  },
+  faq: {
+    eyebrow: 'Common Questions',
+    title: 'Frequently Asked',
+    title_accent: 'Questions',
+    intro:
+      'Find answers to common questions about joining our community, managing your profile, and growing your business.',
+    categories: [
+      {
+        title: 'Getting Started',
+        questions: [
+          {
+            question: 'How do I create a community account?',
+            answer:
+              'Visit our website or download our app, click "Create Account", fill in your details, and verify your email and phone number. The process takes just 5 minutes.',
+          },
+          {
+            question: 'What membership tier should I choose?',
+            answer:
+              'Regular ($2,000/month) for basic access, VIP ($3,500/month) for enhanced visibility, or VVIP ($5,000/month) for premium features including video ads and analytics.',
+          },
+          {
+            question: 'Is there an age requirement?',
+            answer: 'Yes, you must be at least 18 years old to join our community platform.',
+          },
+          {
+            question: 'Can I change my membership tier?',
+            answer:
+              'Yes, you can upgrade or downgrade your membership anytime. Changes take effect in your next billing cycle.',
+          },
+        ],
+      },
+      {
+        title: 'Business Networking',
+        questions: [
+          {
+            question: 'How do I create my business profile?',
+            answer:
+              'After registration, go to your profile and add your business information, photos, services, and products. VIP members can list up to 5 products; VVIP members have unlimited listings.',
+          },
+          {
+            question: 'How many people can see my listing?',
+            answer:
+              'All 10,000+ active community members can discover your business catalogue. VIP and VVIP members get featured placements and higher visibility.',
+          },
+          {
+            question: 'Can I advertise my business?',
+            answer:
+              'Yes! Use our advertising platform to promote with text, images, and short videos. VVIP members get 5-minute video ads and custom profile designs.',
+          },
+        ],
+      },
+      {
+        title: 'Messaging & Collaboration',
+        questions: [
+          {
+            question: 'How do I connect with other members?',
+            answer:
+              'Browse profiles, send direct messages via WhatsApp or in-app chat, and join community discussions to build genuine business relationships.',
+          },
+          {
+            question: 'Are there any communication guidelines?',
+            answer:
+              'Yes, all communication must be professional and respectful. We have zero tolerance for harassment or fraudulent behavior.',
+          },
+          {
+            question: 'Can I export my contacts?',
+            answer:
+              'You can save contact information from member profiles. However, member data is protected under our privacy policy.',
+          },
+        ],
+      },
+      {
+        title: 'Referrals & Rewards',
+        questions: [
+          {
+            question: 'How do I earn referral bonuses?',
+            answer:
+              'Share your unique referral link. When someone joins through your link and pays their first membership fee, you earn commission based on the tier they choose.',
+          },
+          {
+            question: 'Do I get birthday rewards?',
+            answer:
+              "Yes! In your birthday month, members with 8 or more months of active subscription receive a gift from a fellow member's business; newer members get a shoutout. Your network can also plan a surprise on your Birthdays page.",
+          },
+          {
+            question: 'How are rewards paid?',
+            answer:
+              'Referral and reward bonuses are credited to your account wallet. You can withdraw them or use them to pay future membership fees.',
+          },
+        ],
+      },
+      {
+        title: 'Community Features',
+        questions: [
+          {
+            question: 'What is the job opportunities section?',
+            answer:
+              "Members can post and find gigs, freelance work, and job opportunities. It's a great way to expand your business and connect with talent.",
+          },
+          {
+            question: 'How do I report inappropriate behavior?',
+            answer:
+              'Use the report function on any profile or message. Our moderation team reviews reports within 24 hours and takes appropriate action.',
+          },
+          {
+            question: 'Is my data secure?',
+            answer:
+              'Yes! We use bank-level encryption, two-factor authentication, and regular security audits to protect your information.',
+          },
+        ],
+      },
+    ],
+    cta_heading: 'Still Have Questions?',
+    cta_body:
+      "Can't find the answer you're looking for? Our support team is available 24/7 to help you.",
+  },
+  terms: {
+    title: 'Terms of',
+    title_accent: 'Service',
+    intro:
+      'Please read these terms carefully before using our community platform. By accessing our services, you agree to be bound by these terms.',
+    last_updated: 'June 23, 2026',
+    sections: [
+      {
+        title: 'Acceptance of Terms',
+        body: 'By accessing and using our community platform (website, mobile app, and services), you agree to be bound by these Terms of Service. If you do not agree to these terms, please do not use our services. This platform is designed for entrepreneurs, business owners, and professionals seeking to network and grow their businesses.',
+        bullets: [],
+      },
+      {
+        title: 'User Eligibility',
+        body: 'To use our platform, you must:',
+        bullets: [
+          'You must be at least 18 years old to use our platform',
+          'You must provide accurate and complete information during registration',
+          'You are responsible for maintaining the confidentiality of your account credentials',
+          'You must not use the platform for any illegal or unauthorized purpose',
+        ],
+      },
+      {
+        title: 'Platform Services',
+        body: 'Our platform provides comprehensive business networking services including:',
+        bullets: [
+          'Business catalogue listings and product/service showcasing',
+          'Direct member-to-member messaging and networking',
+          'Community networking and collaboration opportunities',
+          'Birthday rewards and member recognition programs',
+          'Advertising platform for business promotion',
+          'Job and gig opportunities marketplace',
+        ],
+      },
+      {
+        title: 'Member Conduct',
+        body: 'As a community member, you agree to:',
+        bullets: [
+          'Conduct yourself professionally and respectfully in all interactions',
+          'Not engage in harassment, discrimination, or inappropriate behavior',
+          'Provide genuine and accurate information in your profile and listings',
+          'Not attempt to scam, defraud, or mislead other members',
+          'Respect intellectual property rights and confidentiality',
+        ],
+      },
+      {
+        title: 'Membership Fees',
+        body: 'Our platform offers three membership tiers with corresponding monthly fees:',
+        bullets: [
+          'Regular: ₦2,000/month - Basic access and networking features',
+          'VIP: ₦3,500/month - Enhanced visibility and priority support',
+          'VVIP: ₦5,000/month - Premium features including video ads and custom profiles',
+          "Fees are subject to change with 14 days' notice.",
+        ],
+      },
+      {
+        title: 'Dispute Resolution',
+        body: 'In case of disputes between members or with our platform:',
+        bullets: [
+          'Contact our support team within 30 days of the incident',
+          'Provide detailed documentation and evidence',
+          'Cooperate fully with our investigation process',
+          'Accept our determination after thorough review',
+        ],
+      },
+      {
+        title: 'Account Suspension',
+        body: 'We reserve the right to suspend or terminate accounts if:',
+        bullets: [
+          'Terms of Service violations occur',
+          'Fraudulent or suspicious activity is detected',
+          'Illegal activities are suspected',
+          'Professional conduct standards are violated',
+          'False or misleading information is provided',
+        ],
+      },
+      {
+        title: 'Limitation of Liability',
+        body: 'To the maximum extent permitted by law, we shall not be liable for indirect, incidental, special, or consequential damages arising from your use of the platform, including loss of data or business interruption. Users interact with each other at their own risk.',
+        bullets: [],
+      },
+      {
+        title: 'Modifications to Terms',
+        body: 'We reserve the right to modify these Terms of Service at any time. Changes will be effective upon posting. Your continued use of the platform constitutes acceptance of modified terms. We will notify users of significant changes via email or platform notification.',
+        bullets: [],
+      },
+      {
+        title: 'Governing Law',
+        body: 'These Terms of Service are governed by and construed in accordance with the laws of Nigeria and the African Union, without regard to its conflict of law provisions.',
+        bullets: [],
+      },
+    ],
+    cta_heading: 'Have Questions?',
+    cta_body:
+      "If you have any questions about these Terms of Service, please don't hesitate to reach out to our support team. We're here to help clarify any concerns.",
+  },
+  privacy: {
+    title: 'Privacy',
+    title_accent: 'Policy',
+    intro:
+      "We're committed to protecting your privacy and being transparent about how we handle your data. Read our comprehensive privacy policy.",
+    last_updated: 'June 23, 2026',
+    sections: [
+      {
+        title: 'Introduction',
+        body: 'We are committed to protecting your privacy. This Privacy Policy explains how we collect, use, disclose, and safeguard your information when you use our community platform.',
+        bullets: [],
+      },
+      {
+        title: 'Information We Collect',
+        body: 'We collect personal information (name, email, phone), profile data, business information, communication data, and device/usage information to provide and improve our services.',
+        bullets: [],
+      },
+      {
+        title: 'How We Use Your Information',
+        body: 'We use your information to verify accounts, provide networking services, send updates, improve the platform, and ensure community safety and compliance with regulations.',
+        bullets: [],
+      },
+      {
+        title: 'Data Security',
+        body: 'We implement industry-standard security measures including encryption, secure servers, two-factor authentication, and regular security audits to protect your data.',
+        bullets: [],
+      },
+      {
+        title: 'Data Sharing',
+        body: 'We do not sell your data. We only share information with service providers, compliance authorities, and business partners when necessary with your consent.',
+        bullets: [],
+      },
+      {
+        title: 'Your Rights',
+        body: 'You have the right to access, correct, delete, or export your personal data. You can also opt-out of marketing communications at any time.',
+        bullets: [],
+      },
+      {
+        title: 'Cookies & Tracking',
+        body: 'We use cookies to enhance your experience, remember preferences, and improve platform functionality. You can control cookies through your browser settings.',
+        bullets: [],
+      },
+      {
+        title: 'Data Retention',
+        body: 'We retain account information for the duration of your membership plus reasonable periods for legal compliance. Transaction records are kept according to regulatory requirements.',
+        bullets: [],
+      },
+      {
+        title: "Children's Privacy",
+        body: 'Our platform is not intended for users under 18 years old. We do not knowingly collect data from minors and will delete any such data immediately.',
+        bullets: [],
+      },
+      {
+        title: 'Policy Updates',
+        body: 'We may update this Privacy Policy. Significant changes will be communicated via email or platform notification. Your continued use constitutes acceptance.',
+        bullets: [],
+      },
+    ],
+    cta_heading: 'Your Data is Safe',
+    cta_body:
+      'We take your privacy seriously and implement industry-leading security measures to protect your information. Your trust is our priority.',
   },
 };
 

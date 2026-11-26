@@ -13,18 +13,22 @@ import {
   Settings,
   Share2,
   LayoutTemplate,
+  FileText,
 } from 'lucide-react';
 
 import { useAuthStore } from '@/store/auth.store';
 import { Card, CardBody, CardHeader } from '@/components/shared/Card';
 import { Button } from '@/components/shared/Button';
 import LandingContentEditor from '@/components/admin/LandingContentEditor';
+import SiteDocumentsEditor from '@/components/admin/SiteDocumentsEditor';
 import { platformSettingsService } from '@/services/platform-settings.service';
 import {
+  DEFAULT_DOCUMENTS,
   DEFAULT_LANDING_CONTENT,
   DEFAULT_SITE_CONTACT,
   type LandingContent,
   type SiteContact,
+  type SiteDocuments,
 } from '@/types/platform-settings.types';
 import { Toast } from '@/utils/toast.utils';
 
@@ -53,6 +57,7 @@ interface AdminSettings {
   };
   contact: SiteContact;
   landing: LandingContent;
+  documents: SiteDocuments;
 }
 
 // ─── Default Settings ───────────────────────────────────────────────────
@@ -80,6 +85,7 @@ const DEFAULT_SETTINGS: AdminSettings = {
   },
   contact: { ...DEFAULT_SITE_CONTACT },
   landing: structuredClone(DEFAULT_LANDING_CONTENT),
+  documents: structuredClone(DEFAULT_DOCUMENTS),
 };
 
 // ─── Section Config ─────────────────────────────────────────────────────
@@ -97,6 +103,7 @@ const SECTIONS: SectionConfig[] = [
   { id: 'general', label: 'General', description: 'Platform name and regional settings', icon: Globe, color: 'text-blue-600', bgColor: 'bg-blue-50' },
   { id: 'contact', label: 'Contact & Social', description: 'Support email, WhatsApp line, location and social profiles', icon: Share2, color: 'text-purple-600', bgColor: 'bg-purple-50' },
   { id: 'landing', label: 'Landing Page', description: 'Hero copy, background images and the businesses showcase', icon: LayoutTemplate, color: 'text-rose-600', bgColor: 'bg-rose-50' },
+  { id: 'pages', label: 'Website Pages', description: 'About Us, FAQ, Terms and Privacy Policy copy', icon: FileText, color: 'text-cyan-600', bgColor: 'bg-cyan-50' },
   { id: 'security', label: 'Security', description: 'Authentication, verification, and session policies', icon: Shield, color: 'text-emerald-600', bgColor: 'bg-emerald-50' },
   { id: 'notifications', label: 'Notifications', description: 'Email, push, and admin alert preferences', icon: Bell, color: 'text-amber-600', bgColor: 'bg-amber-50' },
 ];
@@ -129,6 +136,7 @@ export default function AdminSettingsPage() {
   const [savedMaintenanceMode, setSavedMaintenanceMode] = useState(false);
   const [contactLoaded, setContactLoaded] = useState(false);
   const [landingLoaded, setLandingLoaded] = useState(false);
+  const [documentsLoaded, setDocumentsLoaded] = useState(false);
   const [saving, setSaving] = useState(false);
   const [activeSection, setActiveSection] = useState('general');
   const [successMessage, setSuccessMessage] = useState('');
@@ -182,6 +190,7 @@ export default function AdminSettingsPage() {
         const response = await platformSettingsService.adminGet();
         const loaded = response.data?.contact;
         const loadedLanding = response.data?.landing;
+        const loadedDocuments = response.data?.documents;
 
         if (!response.success || !loaded) {
           throw new Error(response.message || 'Could not load contact details.');
@@ -192,11 +201,13 @@ export default function AdminSettingsPage() {
         setSettings((current) => ({
           ...current,
           contact: loaded,
-          // Older backends omit `landing`; keep the defaults then.
+          // Older backends omit `landing`/`documents`; keep the defaults then.
           ...(loadedLanding ? { landing: loadedLanding } : {}),
+          ...(loadedDocuments ? { documents: loadedDocuments } : {}),
         }));
         setContactLoaded(true);
         setLandingLoaded(true);
+        setDocumentsLoaded(true);
       } catch (err) {
         if (active) {
           setError(

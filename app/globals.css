@@ -660,6 +660,68 @@ svg.lucide {
   color: #60a5fa;
 }
 
+/*
+ * Arbitrary-value neutrals.
+ *
+ * HeadlessUI renders dialogs into `#headlessui-portal-root` under <body>, so an
+ * admin modal sits *outside* `#admin-shell`. The panel still went dark, because
+ * `bg-white` is remapped at document level, but every label written as
+ * `text-[#111827]` stayed near-black on that dark panel — the "invisible text"
+ * in the Assign Role and Send Notification modals.
+ *
+ * These are the same mappings `#admin-shell` already applies, lifted to the
+ * document so portalled dialogs (and anything else outside the admin shell)
+ * inherit them. The `:not([class*="dark:..."])` guard keeps an explicit
+ * dark-mode utility in control where a screen already picked its own colour.
+ */
+[data-theme="dark"] :is(
+  [class~="text-[#111]"],
+  [class~="text-[#111827]"],
+  [class~="text-[#1f2937]"],
+  [class~="text-[#1F2937]"],
+  [class~="text-[#374151]"]
+):not([class*="dark:text-"]) {
+  color: var(--foreground);
+}
+
+[data-theme="dark"] :is(
+  [class~="text-[#6b7280]"],
+  [class~="text-[#4b5563]"],
+  [class~="text-[#9ca3af]"]
+):not([class*="dark:text-"]) {
+  color: var(--muted-foreground);
+}
+
+/* Warning and error panels, matching the semantic families above. */
+[data-theme="dark"] :is(
+  [class~="text-[#92400e]"]
+):not([class*="dark:text-"]) {
+  color: #fbbf24;
+}
+
+[data-theme="dark"] :is(
+  [class~="text-[#991b1b]"]
+):not([class*="dark:text-"]) {
+  color: #f87171;
+}
+
+[data-theme="dark"] :is(
+  [class~="border-[#d1d5db]"],
+  [class~="border-[#e5e7eb]"],
+  [class~="border-[#edf2f7]"],
+  [class~="border-[#f1f5f9]"],
+  [class~="border-[#f8fafc]"],
+  [class~="border-[#fee2e2]"]
+):not([class*="dark:border-"]) {
+  border-color: var(--border-color);
+}
+
+[data-theme="dark"] :is(
+  [class~="border-[#fcd34d]"]
+):not([class*="dark:border-"]) {
+  border-color: #554b35;
+}
+
 /* Red hovers on dark were also unhandled. */
 [data-theme="dark"] :is(
   [class~="hover:bg-red-50"],

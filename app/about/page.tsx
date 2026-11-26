@@ -450,7 +450,7 @@ export default function AboutPage() {
             {contactDetails.map((detail) => {
               const IconComponent = detail.Icon;
               return (
-                <div key={detail.label} className="rounded-2xl border border-gray-200 bg-white p-8 text-center hover:shadow-lg hover:border-[#C9A84C]/30 transition-all">
+                <div key={detail.label} className="min-w-0 rounded-2xl border border-gray-200 bg-white p-8 text-center hover:shadow-lg hover:border-[#C9A84C]/30 transition-all">
                   <div className="flex justify-center mb-4">
                     <div className="w-12 h-12 rounded-lg bg-[#C9A84C]/10 flex items-center justify-center">
                       <IconComponent className="w-6 h-6 text-[#C9A84C]" />
@@ -462,12 +462,12 @@ export default function AboutPage() {
                       href={detail.href}
                       target={detail.href.startsWith('http') ? '_blank' : undefined}
                       rel={detail.href.startsWith('http') ? 'noopener noreferrer' : undefined}
-                      className="font-semibold text-gray-900 hover:text-[#C9A84C] transition-colors"
+                      className="break-words font-semibold text-gray-900 hover:text-[#C9A84C] transition-colors"
                     >
                       {detail.value}
                     </a>
                   ) : (
-                    <p className="font-semibold text-gray-900">{detail.value}</p>
+                    <p className="break-words font-semibold text-gray-900">{detail.value}</p>
                   )}
                 </div>
               );
