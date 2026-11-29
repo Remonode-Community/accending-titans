@@ -2,7 +2,6 @@
 
 import {
   Users,
-  Target,
   Zap,
   Globe,
   Award,
@@ -12,23 +11,34 @@ import {
   Sparkles,
   ArrowRight,
   Store,
-  Briefcase,
-  Star,
-  BadgeCheck,
   MessageSquare,
   Mail,
   Phone,
   MapPin,
 } from 'lucide-react';
 import Link from 'next/link';
-import Image from 'next/image';
 import { LandingTopbar } from '@/components/LandingTopbar';
 import { Footer } from '@/components/shared/Footer';
-import { useSiteContact } from '@/contexts/SiteContactContext';
+import { useSiteContact, useSiteDocuments } from '@/contexts/SiteContactContext';
 import { mailtoHref, whatsappHref } from '@/utils/contact.utils';
+
+// Icons stay with the layout; the admin edits the copy. Extra cards reuse the
+// icon list from the start rather than rendering an empty tile.
+const VALUE_ICONS = [Heart, Sparkles, Shield];
+const WHY_ICONS = [Users, Store, TrendingUp, Zap, Award, Heart, MessageSquare, Globe];
+const MISSION_ICONS = [Sparkles, Globe, Heart];
+
+/** Split stored copy on blank lines into paragraphs. */
+function paragraphsOf(body: string): string[] {
+  return body
+    .split(/\n\s*\n/)
+    .map((paragraph) => paragraph.trim())
+    .filter(Boolean);
+}
 
 export default function AboutPage() {
   const contact = useSiteContact();
+  const about = useSiteDocuments().about;
 
   const contactDetails = [
     {
@@ -62,12 +72,12 @@ export default function AboutPage() {
         <div className="relative z-10 max-w-6xl mx-auto px-5 lg:px-8">
           <div className="max-w-3xl">
             <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold leading-tight mb-6 text-gray-900">
-              Building the Future of Business
-              <span className="block text-[#C9A84C] mt-2">Networking and Growth</span>
+              {about.title}
+              <span className="block text-[#C9A84C] mt-2">{about.title_accent}</span>
             </h1>
 
             <p className="text-lg sm:text-xl text-gray-700 mb-8 leading-relaxed max-w-2xl">
-              We're creating the world's most trusted platform where entrepreneurs, business owners, and professionals connect, showcase their expertise, and grow together.
+              {about.intro}
             </p>
           </div>
         </div>
@@ -77,29 +87,13 @@ export default function AboutPage() {
       <section className="px-5 py-20 lg:px-8 bg-white border-b border-gray-100">
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-16">
-            <h2 className="text-3xl sm:text-4xl font-bold text-gray-900 mb-4">Our Core Values</h2>
-            <p className="text-lg text-gray-600 max-w-2xl mx-auto">What guides everything we do</p>
+            <h2 className="text-3xl sm:text-4xl font-bold text-gray-900 mb-4">{about.values_heading}</h2>
+            <p className="text-lg text-gray-600 max-w-2xl mx-auto">{about.values_subheading}</p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {[
-              {
-                icon: Heart,
-                title: 'Community First',
-                desc: 'We build for our members. Their success is our success. Every feature, every decision prioritizes community value.',
-              },
-              {
-                icon: Sparkles,
-                title: 'Authentic Growth',
-                desc: 'We believe in real connections and sustainable business growth. No shortcuts, no superficial metrics—just genuine opportunity.',
-              },
-              {
-                icon: Shield,
-                title: 'Trust & Transparency',
-                desc: 'Your data is sacred. We maintain highest standards of security, privacy, and transparent communication with our community.',
-              },
-            ].map((item, idx) => {
-              const Icon = item.icon;
+            {about.values.map((item, idx) => {
+              const Icon = VALUE_ICONS[idx % VALUE_ICONS.length];
               return (
                 <div
                   key={idx}
@@ -109,7 +103,7 @@ export default function AboutPage() {
                     <Icon className="w-6 h-6 text-[#C9A84C]" />
                   </div>
                   <h3 className="text-xl font-bold text-gray-900 mb-3">{item.title}</h3>
-                  <p className="text-gray-600 leading-relaxed">{item.desc}</p>
+                  <p className="text-gray-600 leading-relaxed">{item.body}</p>
                 </div>
               );
             })}
@@ -123,22 +117,13 @@ export default function AboutPage() {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
             <div>
               <h2 className="text-3xl sm:text-4xl font-bold text-gray-900 mb-6">
-                From Idea to
-                <span className="block text-[#C9A84C]">Community Movement</span>
+                {about.story_heading}
+                <span className="block text-[#C9A84C]">{about.story_heading_accent}</span>
               </h2>
               <div className="space-y-4 text-gray-700 leading-relaxed">
-                <p>
-                  In 2024, our founders observed a critical gap in Africa's business ecosystem. Talented entrepreneurs were struggling to find reliable networks, lacking visibility for their products, and missing opportunities for meaningful collaboration.
-                </p>
-                <p>
-                  They envisioned a platform where any business owner—regardless of size or location—could access a thriving community of like-minded professionals, showcase their work, and unlock real growth opportunities.
-                </p>
-                <p>
-                  What started as a simple idea has transformed into a thriving community of 10,000+ entrepreneurs across Africa. Every day, our members are making meaningful connections, closing deals, and building sustainable businesses together.
-                </p>
-                <p>
-                  Today, we're not just building a platform—we're building a movement for entrepreneurial empowerment.
-                </p>
+                {paragraphsOf(about.story_body).map((paragraph, idx) => (
+                  <p key={idx}>{paragraph}</p>
+                ))}
               </div>
             </div>
 
@@ -152,56 +137,14 @@ export default function AboutPage() {
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-16">
             <h2 className="text-3xl sm:text-4xl font-bold text-gray-900 mb-4">
-              Why Choose Our Community?
+              {about.why_heading}
             </h2>
-            <p className="text-lg text-gray-600 max-w-2xl mx-auto">Built for real entrepreneurs who want real results</p>
+            <p className="text-lg text-gray-600 max-w-2xl mx-auto">{about.why_subheading}</p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {[
-              {
-                icon: Users,
-                title: 'Vetted Members',
-                desc: 'Every member is verified. You\'re networking with serious entrepreneurs, not tire-kickers.',
-              },
-              {
-                icon: Store,
-                title: 'Instant Visibility',
-                desc: 'Your business catalogue reaches 10K+ qualified members actively looking for products and services.',
-              },
-              {
-                icon: TrendingUp,
-                title: 'Real Opportunities',
-                desc: 'Referrals, partnerships, job openings, and collaborations—tangible growth for your business.',
-              },
-              {
-                icon: Zap,
-                title: 'Organized Platform',
-                desc: 'Intuitive interface designed specifically for business networking. No clutter, no noise.',
-              },
-              {
-                icon: Award,
-                title: 'Member Recognition',
-                desc: 'Birthday rewards, featured profiles, and recognition badges keep your business top-of-mind.',
-                column: true,
-              },
-              {
-                icon: Heart,
-                title: 'Community Support',
-                desc: 'Active community forums, expert guidance, and member-to-member support 24/7.',
-              },
-              {
-                icon: MessageSquare,
-                title: 'Direct Connection',
-                desc: 'WhatsApp integration and in-app messaging for seamless professional communication.',
-              },
-              {
-                icon: Globe,
-                title: 'Growth Analytics',
-                desc: 'Track your visibility, referrals, and ROI with detailed member analytics dashboards.',
-              },
-            ].map((item, idx) => {
-              const Icon = item.icon;
+            {about.why_items.map((item, idx) => {
+              const Icon = WHY_ICONS[idx % WHY_ICONS.length];
               return (
                 <div
                   key={idx}
@@ -211,7 +154,7 @@ export default function AboutPage() {
                     <Icon className="w-5 h-5 text-[#C9A84C]" />
                   </div>
                   <h3 className="font-semibold text-gray-900 mb-2">{item.title}</h3>
-                  <p className="text-sm text-gray-600 leading-relaxed">{item.desc}</p>
+                  <p className="text-sm text-gray-600 leading-relaxed">{item.body}</p>
                 </div>
               );
             })}
@@ -324,30 +267,14 @@ export default function AboutPage() {
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-16">
             <h2 className="text-3xl sm:text-4xl font-bold text-gray-900 mb-4">
-              Our <span className="text-[#C9A84C]">Mission & Impact</span>
+              {about.mission_heading} <span className="text-[#C9A84C]">{about.mission_heading_accent}</span>
             </h2>
-            <p className="text-lg text-gray-600 max-w-2xl mx-auto">Creating lasting change in African entrepreneurship</p>
+            <p className="text-lg text-gray-600 max-w-2xl mx-auto">{about.mission_subheading}</p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {[
-              {
-                icon: Sparkles,
-                title: 'Entrepreneur Empowerment',
-                desc: 'We level the playing field. Giving small business owners access to the same networking and visibility tools as large corporations.',
-              },
-              {
-                icon: Globe,
-                title: 'Economic Growth',
-                desc: 'Supporting sustainable business growth across Africa. When our members succeed, local economies grow stronger.',
-              },
-              {
-                icon: Heart,
-                title: 'Community Building',
-                desc: 'Beyond transactions, we foster genuine relationships. Real friendships, real partnerships, real community.',
-              },
-            ].map((item, idx) => {
-              const Icon = item.icon;
+            {about.mission_items.map((item, idx) => {
+              const Icon = MISSION_ICONS[idx % MISSION_ICONS.length];
               return (
                 <div
                   key={idx}
@@ -357,7 +284,7 @@ export default function AboutPage() {
                     <Icon className="w-6 h-6 text-[#C9A84C]" />
                   </div>
                   <h3 className="text-xl font-bold text-gray-900 mb-3">{item.title}</h3>
-                  <p className="text-gray-600 leading-relaxed">{item.desc}</p>
+                  <p className="text-gray-600 leading-relaxed">{item.body}</p>
                 </div>
               );
             })}

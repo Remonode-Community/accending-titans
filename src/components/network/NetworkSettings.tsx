@@ -99,7 +99,7 @@ export const NetworkSettings = () => {
 
         <Toggle
           label="Email me about new asks"
-          description="When somebody in your circle posts an ask, we send you an email and add it to your notifications. Capped at a few a day so your inbox stays usable."
+          description="When somebody in your circle posts an ask, we add it to your notifications and email you if the master, Network Asks, and Email Notifications settings are enabled. Capped at a few a day."
           checked={prefs.notify_on_match}
           disabled={saving}
           onChange={(on) => update({ notify_on_match: on })}

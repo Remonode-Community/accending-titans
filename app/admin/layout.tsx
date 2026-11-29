@@ -28,6 +28,7 @@ import {
   Store,
   Star,
   SlidersHorizontal,
+  Megaphone,
 } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -74,6 +75,7 @@ const navGroups: NavGroup[] = [
     label: 'Content & Rewards',
     items: [
       { label: 'Content Review', href: '/admin/content', icon: FileText },
+      { label: 'Advertisements', href: '/admin/advertisements', icon: Megaphone },
       { label: 'Birthdays', href: '/admin/birthdays', icon: Gift },
       // Member-network moderation: the ask board and the abuse report queue.
       // Distinct from Birthday Celebration Moderation below, and gated on its

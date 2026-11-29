@@ -17,6 +17,7 @@ import {
   Sparkles,
   Store,
   User,
+  Megaphone,
 } from 'lucide-react';
 import { LandingTopbar } from '@/components/LandingTopbar';
 import { Footer } from '@/components/shared/Footer';
@@ -24,6 +25,8 @@ import { EmptyState } from '@/components/shared/EmptyState';
 import { BrandCover, memberSince } from '@/components/shared/BrandCover';
 import { formatCurrency } from '@/utils/format.utils';
 import type { PortfolioItem, PublicPortfolio } from '@/types/portfolio.types';
+import { advertisingService } from '@/services/advertising.service';
+import type { Advertisement } from '@/types/advertising.types';
 
 /**
  * Interactive shell for a single business page.
@@ -55,6 +58,7 @@ function whatsappLink(
 const TABS = [
   { id: 'about', label: 'About' },
   { id: 'catalogue', label: 'Catalogue' },
+  { id: 'advertisements', label: 'Advertisements' },
   { id: 'contact', label: 'Contact' },
 ] as const;
 
@@ -77,6 +81,13 @@ export function BusinessProfile({
   const [typeFilter, setTypeFilter] = useState<'all' | 'product' | 'service'>('all');
   const [activeTab, setActiveTab] = useState<TabId>('about');
   const [copied, setCopied] = useState(false);
+  const [advertisements, setAdvertisements] = useState<Advertisement[]>([]);
+
+  useEffect(() => {
+    void advertisingService.getForBusiness(business.id).then((res) => {
+      setAdvertisements(res.data?.ads ?? []);
+    }).catch(() => setAdvertisements([]));
+  }, [business.id]);
 
   // Highlight the tab for whichever section is currently in view.
   const sectionRefs = useRef<Record<string, HTMLElement | null>>({});
@@ -419,6 +430,53 @@ export function BusinessProfile({
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   {filteredItems.map((item) => (
                     <PublicItemCard key={item.id} item={item} />
+                  ))}
+                </div>
+              )}
+            </section>
+
+            {/* Advertisements */}
+            <section
+              id="advertisements"
+              ref={(n) => {
+                sectionRefs.current.advertisements = n;
+              }}
+              className={`${CARD} scroll-mt-40 p-5 sm:p-7`}
+            >
+              <div className="mb-5 flex items-center justify-between gap-3">
+                <h2 className="text-lg font-black tracking-tight text-gray-900">
+                  Advertisements <span className="font-semibold text-gray-400">({advertisements.length})</span>
+                </h2>
+              </div>
+              {advertisements.length === 0 ? (
+                <div className="rounded-xl border border-dashed border-gray-200 py-10 text-center">
+                  <Megaphone className="mx-auto mb-2 text-gray-300" size={26} />
+                  <p className="text-sm text-gray-500">No published advertisements yet.</p>
+                </div>
+              ) : (
+                <div className="grid gap-4 sm:grid-cols-2">
+                  {advertisements.map((ad) => (
+                    <Link
+                      key={ad.id}
+                      href={`/advertisements/${ad.id}`}
+                      className="group overflow-hidden rounded-xl border border-gray-200 bg-white transition hover:border-[#C9A84C]/40 hover:shadow-md"
+                    >
+                      <div className="aspect-[16/10] overflow-hidden bg-gray-100">
+                        {ad.media_urls?.[0] ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img src={ad.media_urls[0]} alt={ad.title} className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.02]" />
+                        ) : ad.youtube_embed_id ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img src={`https://img.youtube.com/vi/${ad.youtube_embed_id}/hqdefault.jpg`} alt={ad.title} className="h-full w-full object-cover" />
+                        ) : (
+                          <div className="flex h-full items-center justify-center text-gray-300"><Megaphone size={28} /></div>
+                        )}
+                      </div>
+                      <div className="p-3.5">
+                        <h3 className="text-sm font-bold text-gray-900">{ad.title}</h3>
+                        {ad.caption && <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-gray-500">{ad.caption}</p>}
+                      </div>
+                    </Link>
                   ))}
                 </div>
               )}

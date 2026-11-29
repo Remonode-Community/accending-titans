@@ -1,11 +1,22 @@
 'use client';
 
 import Link from 'next/link';
-import { Sparkles, ArrowRight, Shield } from 'lucide-react';
+import { ArrowRight, Shield } from 'lucide-react';
 import { LandingTopbar } from '@/components/LandingTopbar';
 import { Footer } from '@/components/shared/Footer';
+import { useSiteDocuments } from '@/contexts/SiteContactContext';
+
+/** Split stored copy on blank lines into paragraphs. */
+function paragraphsOf(body: string): string[] {
+  return body
+    .split(/\n\s*\n/)
+    .map((paragraph) => paragraph.trim())
+    .filter(Boolean);
+}
 
 export default function PrivacyPage() {
+  const privacy = useSiteDocuments().privacy;
+
   return (
     <>
       <LandingTopbar />
@@ -21,18 +32,16 @@ export default function PrivacyPage() {
         {/* Content */}
         <div className="relative z-10 max-w-6xl mx-auto px-5 lg:px-8">
           <div className="max-w-3xl">
-           
-
             <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold leading-tight mb-6 text-gray-900">
-              Privacy
-              <span className="block text-[#C9A84C] mt-2">Policy</span>
+              {privacy.title}
+              <span className="block text-[#C9A84C] mt-2">{privacy.title_accent}</span>
             </h1>
 
             <p className="text-lg sm:text-xl text-gray-700 mb-6 leading-relaxed max-w-2xl">
-              We're committed to protecting your privacy and being transparent about how we handle your data. Read our comprehensive privacy policy.
+              {privacy.intro}
             </p>
 
-            <p className="text-sm text-gray-600">Last updated: June 23, 2026</p>
+            <p className="text-sm text-gray-600">Last updated: {privacy.last_updated}</p>
           </div>
         </div>
       </section>
@@ -41,66 +50,37 @@ export default function PrivacyPage() {
       <section className="px-5 py-20 lg:px-8 bg-white border-t border-gray-100">
         <div className="max-w-6xl mx-auto">
           <div className="space-y-12">
-            {[
-              {
-                number: 1,
-                title: 'Introduction',
-                content: 'We are committed to protecting your privacy. This Privacy Policy explains how we collect, use, disclose, and safeguard your information when you use our community platform.',
-              },
-              {
-                number: 2,
-                title: 'Information We Collect',
-                content: 'We collect personal information (name, email, phone), profile data, business information, communication data, and device/usage information to provide and improve our services.',
-              },
-              {
-                number: 3,
-                title: 'How We Use Your Information',
-                content: 'We use your information to verify accounts, provide networking services, send updates, improve the platform, and ensure community safety and compliance with regulations.',
-              },
-              {
-                number: 4,
-                title: 'Data Security',
-                content: 'We implement industry-standard security measures including encryption, secure servers, two-factor authentication, and regular security audits to protect your data.',
-              },
-              {
-                number: 5,
-                title: 'Data Sharing',
-                content: 'We do not sell your data. We only share information with service providers, compliance authorities, and business partners when necessary with your consent.',
-              },
-              {
-                number: 6,
-                title: 'Your Rights',
-                content: 'You have the right to access, correct, delete, or export your personal data. You can also opt-out of marketing communications at any time.',
-              },
-              {
-                number: 7,
-                title: 'Cookies & Tracking',
-                content: 'We use cookies to enhance your experience, remember preferences, and improve platform functionality. You can control cookies through your browser settings.',
-              },
-              {
-                number: 8,
-                title: 'Data Retention',
-                content: 'We retain account information for the duration of your membership plus reasonable periods for legal compliance. Transaction records are kept according to regulatory requirements.',
-              },
-              {
-                number: 9,
-                title: 'Children\'s Privacy',
-                content: 'Our platform is not intended for users under 18 years old. We do not knowingly collect data from minors and will delete any such data immediately.',
-              },
-              {
-                number: 10,
-                title: 'Policy Updates',
-                content: 'We may update this Privacy Policy. Significant changes will be communicated via email or platform notification. Your continued use constitutes acceptance.',
-              },
-            ].map((section) => (
-              <div key={section.number} className="rounded-2xl border border-gray-200 bg-gradient-to-br from-gray-50 to-white p-8 hover:border-[#C9A84C]/30 hover:shadow-lg transition-all">
+            {privacy.sections.map((section, index) => (
+              <div
+                key={index}
+                className="rounded-2xl border border-gray-200 bg-gradient-to-br from-gray-50 to-white p-8 hover:border-[#C9A84C]/30 hover:shadow-lg transition-all"
+              >
                 <div className="flex gap-4">
                   <div className="w-8 h-8 rounded-lg bg-[#C9A84C]/10 flex items-center justify-center flex-shrink-0">
-                    <span className="text-[#C9A84C] font-bold text-sm">{section.number}</span>
+                    <span className="text-[#C9A84C] font-bold text-sm">{index + 1}</span>
                   </div>
                   <div className="flex-1">
                     <h2 className="text-2xl font-bold text-gray-900 mb-4">{section.title}</h2>
-                    <p className="text-gray-700 leading-relaxed">{section.content}</p>
+
+                    {paragraphsOf(section.body).map((paragraph, paragraphIndex) => (
+                      <p
+                        key={paragraphIndex}
+                        className="text-gray-700 leading-relaxed mb-4 last:mb-0"
+                      >
+                        {paragraph}
+                      </p>
+                    ))}
+
+                    {section.bullets.length > 0 && (
+                      <ul className="space-y-2 mt-4">
+                        {section.bullets.map((bullet, bulletIndex) => (
+                          <li key={bulletIndex} className="flex gap-3 text-gray-700">
+                            <span className="text-[#C9A84C] font-bold">•</span>
+                            <span>{bullet}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
                   </div>
                 </div>
               </div>
@@ -117,9 +97,9 @@ export default function PrivacyPage() {
               <Shield className="w-8 h-8 text-[#C9A84C]" />
             </div>
           </div>
-          <h2 className="text-3xl sm:text-4xl font-bold text-gray-900 mb-6">Your Data is Safe</h2>
+          <h2 className="text-3xl sm:text-4xl font-bold text-gray-900 mb-6">{privacy.cta_heading}</h2>
           <p className="text-lg text-gray-600 mb-10 leading-relaxed max-w-2xl mx-auto">
-            We take your privacy seriously and implement industry-leading security measures to protect your information. Your trust is our priority.
+            {privacy.cta_body}
           </p>
 
           <div className="flex flex-col sm:flex-row gap-4 justify-center">

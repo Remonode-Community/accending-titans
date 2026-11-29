@@ -5,103 +5,18 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { LandingTopbar } from '@/components/LandingTopbar';
 import { Footer } from '@/components/shared/Footer';
-
-const faqs = [
-  {
-    category: 'Getting Started',
-    questions: [
-      {
-        q: 'How do I create a community account?',
-        a: 'Visit our website or download our app, click "Create Account", fill in your details, and verify your email and phone number. The process takes just 5 minutes.',
-      },
-      {
-        q: 'What membership tier should I choose?',
-        a: 'Regular ($2,000/month) for basic access, VIP ($3,500/month) for enhanced visibility, or VVIP ($5,000/month) for premium features including video ads and analytics.',
-      },
-      {
-        q: 'Is there an age requirement?',
-        a: 'Yes, you must be at least 18 years old to join our community platform.',
-      },
-      {
-        q: 'Can I change my membership tier?',
-        a: 'Yes, you can upgrade or downgrade your membership anytime. Changes take effect in your next billing cycle.',
-      },
-    ],
-  },
-  {
-    category: 'Business Networking',
-    questions: [
-      {
-        q: 'How do I create my business profile?',
-        a: 'After registration, go to your profile and add your business information, photos, services, and products. VIP members can list up to 5 products; VVIP members have unlimited listings.',
-      },
-      {
-        q: 'How many people can see my listing?',
-        a: 'All 10,000+ active community members can discover your business catalogue. VIP and VVIP members get featured placements and higher visibility.',
-      },
-      {
-        q: 'Can I advertise my business?',
-        a: 'Yes! Use our advertising platform to promote with text, images, and short videos. VVIP members get 5-minute video ads and custom profile designs.',
-      },
-    ],
-  },
-  {
-    category: 'Messaging & Collaboration',
-    questions: [
-      {
-        q: 'How do I connect with other members?',
-        a: 'Browse profiles, send direct messages via WhatsApp or in-app chat, and join community discussions to build genuine business relationships.',
-      },
-      {
-        q: 'Are there any communication guidelines?',
-        a: 'Yes, all communication must be professional and respectful. We have zero tolerance for harassment or fraudulent behavior.',
-      },
-      {
-        q: 'Can I export my contacts?',
-        a: 'You can save contact information from member profiles. However, member data is protected under our privacy policy.',
-      },
-    ],
-  },
-  {
-    category: 'Referrals & Rewards',
-    questions: [
-      {
-        q: 'How do I earn referral bonuses?',
-        a: 'Share your unique referral link. When someone joins through your link and pays their first membership fee, you earn commission based on the tier they choose.',
-      },
-      {
-        q: 'Do I get birthday rewards?',
-        a: 'Yes! In your birthday month, members with 8 or more months of active subscription receive a gift from a fellow member\u2019s business; newer members get a shoutout. Your network can also plan a surprise on your Birthdays page.',
-      },
-      {
-        q: 'How are rewards paid?',
-        a: 'Referral and reward bonuses are credited to your account wallet. You can withdraw them or use them to pay future membership fees.',
-      },
-    ],
-  },
-  {
-    category: 'Community Features',
-    questions: [
-      {
-        q: 'What is the job opportunities section?',
-        a: 'Members can post and find gigs, freelance work, and job opportunities. It\'s a great way to expand your business and connect with talent.',
-      },
-      {
-        q: 'How do I report inappropriate behavior?',
-        a: 'Use the report function on any profile or message. Our moderation team reviews reports within 24 hours and takes appropriate action.',
-      },
-      {
-        q: 'Is my data secure?',
-        a: 'Yes! We use bank-level encryption, two-factor authentication, and regular security audits to protect your information.',
-      },
-    ],
-  },
-];
+import { useSiteDocuments } from '@/contexts/SiteContactContext';
 
 export default function FAQPage() {
+  const faq = useSiteDocuments().faq;
   const [openCategory, setOpenCategory] = useState<string | null>('Getting Started');
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
+
+  const faqs = faq.categories.map((category) => ({
+    category: category.title,
+    questions: category.questions.map((item) => ({ q: item.question, a: item.answer })),
+  }));
 
   const filteredFaqs = faqs
     .map((faq) => ({
@@ -131,16 +46,16 @@ export default function FAQPage() {
           <div className="max-w-3xl">
             <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#C9A84C]/10 border border-[#C9A84C]/30 mb-6">
               <Sparkles size={16} className="text-[#C9A84C]" />
-              <span className="text-sm font-semibold text-[#C9A84C]">Common Questions</span>
+              <span className="text-sm font-semibold text-[#C9A84C]">{faq.eyebrow}</span>
             </div>
 
             <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold leading-tight mb-6 text-gray-900">
-              Frequently Asked
-              <span className="block text-[#C9A84C] mt-2">Questions</span>
+              {faq.title}
+              <span className="block text-[#C9A84C] mt-2">{faq.title_accent}</span>
             </h1>
 
             <p className="text-lg sm:text-xl text-gray-700 leading-relaxed max-w-2xl">
-              Find answers to common questions about joining our community, managing your profile, and growing your business.
+              {faq.intro}
             </p>
           </div>
         </div>
@@ -213,9 +128,9 @@ export default function FAQPage() {
       {/* CTA Section */}
       <section className="border-t border-gray-100 bg-white px-5 py-16 lg:px-8">
         <div className="max-w-6xl mx-auto text-center">
-          <h2 className="text-3xl sm:text-4xl font-bold text-gray-900 mb-6">Still Have Questions?</h2>
+          <h2 className="text-3xl sm:text-4xl font-bold text-gray-900 mb-6">{faq.cta_heading}</h2>
           <p className="text-lg text-gray-600 mb-10 leading-relaxed max-w-2xl mx-auto">
-            Can't find the answer you're looking for? Our support team is available 24/7 to help you.
+            {faq.cta_body}
           </p>
 
           <div className="flex flex-col sm:flex-row gap-4 justify-center">

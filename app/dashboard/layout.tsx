@@ -67,6 +67,7 @@ const FEATURE_ROUTE_PREFIXES: Array<{
   { prefix: '/dashboard/birthdays', feature: 'birthdays', label: 'Birthdays' },
   { prefix: '/dashboard/network', feature: 'network', label: 'Member Network' },
   { prefix: '/dashboard/content', feature: 'content', label: 'Submit Content' },
+  { prefix: '/dashboard/advertising', feature: 'advertising', label: 'Advertising' },
   { prefix: '/dashboard/rankings', feature: 'rankings', label: 'Rankings' },
   { prefix: '/dashboard/referral', feature: 'referrals', label: 'Referral Program' },
   { prefix: '/dashboard/messages', feature: 'messages', label: 'Messages' },
@@ -230,6 +231,7 @@ const DashboardLayout: React.FC<{ children: React.ReactNode }> = ({ children }) 
     { href: '/dashboard/network', label: 'Member Network', icon: Layers, feature: 'network' },
     // Submit Content — plan-gated.
     { href: '/dashboard/content', label: 'Submit Content', icon: Upload, feature: 'content' },
+    { href: '/dashboard/advertising', label: 'Advertising', icon: TrendingUp, feature: 'advertising' },
     // Rankings — plan-gated.
     { href: '/dashboard/rankings', label: 'Rankings', icon: TrendingUp, feature: 'rankings' },
     // Referral Program — plan-gated.

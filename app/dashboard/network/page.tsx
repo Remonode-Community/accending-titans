@@ -129,20 +129,13 @@ export default function NetworkPage() {
       const res = await networkService.createAsk(data);
 
       if (res.success) {
-        /*
-         * Prefer the server's count over a canned confirmation.
-         *
-         * The server knows how many members were actually told, so this says
-         * something true rather than assuming the network heard about it. A
-         * member who is told "we let 12 members know" and then receives nothing
-         * is worse off than one who was never given the impression.
-         */
+        // This count is persisted in-app alerts, not confirmed email deliveries.
         const notified = res.data?.notified;
 
         flash(
           'ok',
           typeof notified === 'number' && notified > 0
-            ? `Your ask is live. We let ${notified} member${notified === 1 ? '' : 's'} in your network know about it.`
+            ? `Your ask is live. An in-app notification was created for ${notified} member${notified === 1 ? '' : 's'}. Email alerts depend on each member's notification settings.`
             : "Your ask is live. Your circle can see it now."
         );
 

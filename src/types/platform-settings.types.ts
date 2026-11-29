@@ -1,5 +1,6 @@
 export type FeatureKey =
   | 'catalogue'
+  | 'advertising'
   | 'subscriptions'
   | 'wallet'
   | 'birthdays'

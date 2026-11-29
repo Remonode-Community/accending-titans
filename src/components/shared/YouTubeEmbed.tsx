@@ -48,6 +48,7 @@ interface YouTubeEmbedProps {
   /** Accessible name for the player, e.g. the video title. */
   title: string;
   className?: string;
+  loading?: 'eager' | 'lazy';
   /** Small caption under the player. Omit for none. */
   caption?: string;
 }
@@ -69,6 +70,7 @@ export function YouTubeEmbed({
   videoId,
   title,
   className = '',
+  loading = 'lazy',
   caption,
 }: YouTubeEmbedProps) {
   const [isPlaying, setIsPlaying] = useState(false);
@@ -114,7 +116,7 @@ export function YouTubeEmbed({
                   <Play size={26} fill="currentColor" className="ml-1" />
                 </span>
                 <span className="px-6 text-center text-xs font-semibold text-white/70">
-                  Play on YouTube
+                  Click to play video
                 </span>
               </span>
             ) : (
@@ -124,6 +126,7 @@ export function YouTubeEmbed({
                   alt=""
                   fill
                   sizes="(max-width: 1024px) 100vw, 560px"
+                  loading={loading}
                   className="object-cover transition duration-500 group-hover:scale-[1.04]"
                   onError={stepDownThumb}
                   onLoad={(e) => {
@@ -150,7 +153,7 @@ export function YouTubeEmbed({
                 </span>
 
                 <span className="absolute bottom-3 left-4 rounded-lg bg-black/55 px-2.5 py-1 text-[11px] font-semibold text-white/90 backdrop-blur">
-                  Watch on YouTube
+                  Click to play
                 </span>
               </>
             )}

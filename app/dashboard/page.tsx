@@ -25,7 +25,7 @@ import {
 
 import { Badge } from '@/components/shared/Badge';
 import { DashboardSkeleton } from '@/components/shared/SkeletonLoader';
-import { AdCarousel } from '@/components/dashboard/AdCarousel';
+import { FeaturedAdvertisements } from '@/components/landing/FeaturedAdvertisements';
 import {
   DashboardProfileHeader,
   type DashboardProfile,
@@ -792,10 +792,7 @@ export default function DashboardPage() {
         </aside>
       </div>
 
-      {/* ── Sponsorships sit last so they never interrupt the primary flow ── */}
-      <section aria-label="Sponsored">
-        <AdCarousel platform="web" limit={10} autoPlay autoPlayInterval={6000} />
-      </section>
+      <FeaturedAdvertisements variant="dashboard" />
     </div>
   );
 }

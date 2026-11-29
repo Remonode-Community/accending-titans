@@ -260,6 +260,16 @@ export default function AdminSettingsPage() {
         const updated = response.data.landing;
         setSettings((current) => ({ ...current, landing: updated }));
         message = 'Landing page updated successfully';
+      } else if (activeSection === 'pages') {
+        const response = await platformSettingsService.adminUpdateDocuments(settings.documents);
+
+        if (!response.success || !response.data?.documents) {
+          throw new Error(response.message || 'Failed to update the page content.');
+        }
+
+        const updated = response.data.documents;
+        setSettings((current) => ({ ...current, documents: updated }));
+        message = 'Page content updated successfully';
       } else {
         const maintenanceMode = settings.general.maintenance_mode;
         const maintenanceModeChanged = maintenanceMode !== savedMaintenanceMode;
@@ -456,6 +466,21 @@ export default function AdminSettingsPage() {
           </div>
         );
 
+      case 'pages':
+        return (
+          <div className="space-y-5">
+            <SiteDocumentsEditor
+              value={settings.documents}
+              onChange={(documents) =>
+                setSettings((current) => ({ ...current, documents }))
+              }
+            />
+            {!documentsLoaded && (
+              <p className="text-xs text-amber-600">Loading saved page content…</p>
+            )}
+          </div>
+        );
+
       case 'security':
         return (
           <div className="space-y-5">
@@ -618,7 +643,8 @@ export default function AdminSettingsPage() {
                         saving ||
                         !maintenanceModeLoaded ||
                         (activeSection === 'contact' && !contactLoaded) ||
-                        (activeSection === 'landing' && !landingLoaded)
+                        (activeSection === 'landing' && !landingLoaded) ||
+                        (activeSection === 'pages' && !documentsLoaded)
                       }
                       className="inline-flex items-center gap-2 rounded-xl bg-[#C9A84C] px-6 py-2.5 text-sm font-bold text-white shadow-lg shadow-[#C9A84C]/20 transition hover:bg-[#B8962E] disabled:opacity-50"
                     >

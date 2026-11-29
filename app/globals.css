@@ -1393,3 +1393,36 @@ svg.lucide {
     animation: none !important;
   }
 }
+
+@keyframes ad-visual-drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(8px, -10px, 0) scale(1.05);
+  }
+}
+
+.ad-visual-orbit {
+  animation: ad-visual-drift 12s ease-in-out infinite;
+}
+
+.ad-visual-orbit--delay {
+  animation-delay: -6s;
+  animation-duration: 15s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ad-visual-orbit,
+  .ad-visual-image,
+  .ad-grid-card {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .ad-visual-image,
+  .ad-grid-card {
+    transform: none !important;
+  }
+}

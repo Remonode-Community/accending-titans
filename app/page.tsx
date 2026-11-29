@@ -28,6 +28,7 @@ import { SubscriptionPlansSection } from '@/components/subscription/Subscription
 import BusinessShowcase from '@/components/landing/BusinessShowcase';
 import { useLandingContent } from '@/contexts/SiteContactContext';
 import { DEFAULT_LANDING_CONTENT } from '@/types/platform-settings.types';
+import { FeaturedAdvertisements } from '@/components/landing/FeaturedAdvertisements';
 
 const features = [
   {
@@ -462,6 +463,7 @@ export default function LandingPage() {
       </section>
 
       {/* ═══════════════════ BUSINESS SHOWCASE ═══════════════════ */}
+      <FeaturedAdvertisements />
       <BusinessShowcase content={showcase} />
 
       {/* ═══════════════════ TESTIMONIALS ═══════════════════ */}
