@@ -13,10 +13,11 @@ interface AdvertisementListData {
 }
 
 class AdvertisingService {
-  async browse(params?: { featured?: boolean; placement?: string; per_page?: number }): Promise<ApiResponse<AdvertisementListData>> {
+  async browse(params?: { featured?: boolean; placement?: string; page?: number; per_page?: number }): Promise<ApiResponse<AdvertisementListData>> {
     const search = new URLSearchParams();
     if (params?.featured) search.set('featured', 'true');
     if (params?.placement) search.set('placement', params.placement);
+    if (params?.page) search.set('page', String(params.page));
     if (params?.per_page) search.set('per_page', String(params.per_page));
     const qs = search.toString();
     return apiClient.get<AdvertisementListData>(`/advertisements${qs ? `?${qs}` : ''}`);

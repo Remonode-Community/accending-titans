@@ -2,16 +2,19 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { AlertCircle, CheckCircle, EyeOff, Megaphone, Play, Plus, RotateCcw, Star, XCircle } from 'lucide-react';
+import { AlertCircle, CheckCircle, EyeOff, Megaphone, Play, Plus, RotateCcw, Star, Upload, X, XCircle } from 'lucide-react';
 import { Modal } from '@/components/shared/Modal';
 import { Button } from '@/components/shared/Button';
 import { Badge } from '@/components/shared/Badge';
 import { EmptyState } from '@/components/shared/EmptyState';
 import { useAlert } from '@/hooks/useAlert';
 import { advertisingService } from '@/services/advertising.service';
+import { portfolioService } from '@/services/portfolio.service';
 import type { Advertisement, AdvertisementStatus } from '@/types/advertising.types';
+import type { Portfolio } from '@/types/portfolio.types';
 
 const tabs: Array<'all' | AdvertisementStatus> = ['all', 'pending_review', 'approved', 'published', 'rejected', 'hidden'];
+const inputClass = 'w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-[#C9A84C] focus:ring-2 focus:ring-[#C9A84C]/10';
 
 function AdvertisementMediaPreview({ ad }: { ad: Advertisement }) {
   const [failed, setFailed] = useState(false);
@@ -67,12 +70,12 @@ function AdvertisementMediaPreview({ ad }: { ad: Advertisement }) {
   );
 }
 
-function getErrorMessage(error: unknown): string {
+function getErrorMessage(error: unknown, fallback = 'Could not load advertisements. Please try again.'): string {
   if (typeof error === 'object' && error !== null && 'message' in error) {
     const message = error.message;
     if (typeof message === 'string' && message.trim()) return message;
   }
-  return 'Could not load advertisements. Please try again.';
+  return fallback;
 }
 
 export default function AdminAdvertisementsPage() {
@@ -86,12 +89,62 @@ export default function AdminAdvertisementsPage() {
   const [reason, setReason] = useState('');
   const [acting, setActing] = useState(false);
   const [createOpen, setCreateOpen] = useState(false);
-  const [portfolioId, setPortfolioId] = useState('');
+  const [businesses, setBusinesses] = useState<Portfolio[]>([]);
+  const [businessesLoaded, setBusinessesLoaded] = useState(false);
+  const [businessLoadVersion, setBusinessLoadVersion] = useState(0);
+  const [loadingBusinesses, setLoadingBusinesses] = useState(false);
+  const [businessLoadError, setBusinessLoadError] = useState<string | null>(null);
+  const [selectedBusinessId, setSelectedBusinessId] = useState('');
+  const [formError, setFormError] = useState<string | null>(null);
   const [title, setTitle] = useState('');
   const [caption, setCaption] = useState('');
-  const [mediaUrl, setMediaUrl] = useState('');
+  const [mediaType, setMediaType] = useState<'image' | 'video'>('image');
+  const [mediaUrls, setMediaUrls] = useState<string[]>([]);
+  const [youtubeUrl, setYoutubeUrl] = useState('');
+  const [ctaLabel, setCtaLabel] = useState('Learn more');
+  const [destinationUrl, setDestinationUrl] = useState('');
+  const [uploadingImages, setUploadingImages] = useState(false);
   const [featured, setFeatured] = useState(false);
   const [shouldPublish, setShouldPublish] = useState(true);
+
+  useEffect(() => {
+    if (!createOpen || businessesLoaded) return;
+
+    let cancelled = false;
+    const loadBusinesses = async () => {
+      setLoadingBusinesses(true);
+      setBusinessLoadError(null);
+      try {
+        const allBusinesses: Portfolio[] = [];
+        let page = 1;
+        let lastPage = 1;
+
+        do {
+          const res = await portfolioService.adminGetAll({ page, per_page: 100 });
+          if (!res.success || !res.data) {
+            throw new Error(res.message || 'Could not load businesses.');
+          }
+          allBusinesses.push(...(res.data.portfolios ?? []));
+          lastPage = res.data.pagination?.last_page ?? page;
+          page += 1;
+        } while (page <= lastPage && !cancelled);
+
+        if (!cancelled) {
+          setBusinesses(allBusinesses);
+          setBusinessesLoaded(true);
+        }
+      } catch (error) {
+        if (!cancelled) {
+          setBusinessLoadError(getErrorMessage(error, 'Could not load businesses. Please try again.'));
+        }
+      } finally {
+        if (!cancelled) setLoadingBusinesses(false);
+      }
+    };
+
+    void loadBusinesses();
+    return () => { cancelled = true; };
+  }, [businessLoadVersion, businessesLoaded, createOpen]);
 
   const load = async () => {
     setLoading(true);
@@ -175,32 +228,81 @@ export default function AdminAdvertisementsPage() {
     else showAlert(res.message || 'Could not restore advertisement', 'error');
   };
 
+  const resetCreateForm = () => {
+    setFormError(null);
+    setSelectedBusinessId('');
+    setTitle('');
+    setCaption('');
+    setMediaType('image');
+    setMediaUrls([]);
+    setYoutubeUrl('');
+    setCtaLabel('Learn more');
+    setDestinationUrl('');
+    setFeatured(false);
+    setShouldPublish(true);
+  };
+
+  const uploadImages = async (files: File[]) => {
+    if (!files.length) return;
+    setUploadingImages(true);
+    try {
+      const results = await Promise.all(files.map((file) => advertisingService.uploadImage(file)));
+      const uploadedUrls: string[] = [];
+      results.forEach((res) => {
+        if (res.success && res.data?.image_url) uploadedUrls.push(res.data.image_url);
+        else showAlert(res.message || 'Image upload failed', 'error');
+      });
+      setMediaUrls((current) => [...current, ...uploadedUrls].slice(0, 10));
+    } catch (error) {
+      showAlert(getErrorMessage(error, 'Image upload failed. Please try again.'), 'error');
+    } finally {
+      setUploadingImages(false);
+    }
+  };
+
   const createForBusiness = async () => {
-    const id = Number(portfolioId);
-    if (!Number.isInteger(id) || id < 1 || !title.trim()) {
-      showAlert('Enter a valid business ID and advertisement title.', 'warning');
+    const portfolioId = Number(selectedBusinessId);
+    if (!Number.isInteger(portfolioId) || portfolioId < 1) {
+      setFormError('Select a business for this advertisement.');
       return;
     }
+    if (!title.trim()) {
+      setFormError('Add a title before creating the advertisement.');
+      return;
+    }
+    setFormError(null);
     setActing(true);
-    const res = await advertisingService.adminCreate({
-      portfolio_id: id,
-      title: title.trim(),
-      caption,
-      media_type: 'image',
-      media_url: mediaUrl || null,
-      media_urls: mediaUrl ? [mediaUrl] : [],
-      placement: 'homepage',
-      is_featured: featured,
-      publish: shouldPublish,
-    });
-    setActing(false);
-    if (res.success) {
-      showAlert('Advertisement created successfully', 'success');
-      setCreateOpen(false);
-      setPortfolioId(''); setTitle(''); setCaption(''); setMediaUrl(''); setFeatured(false);
-      await load();
-    } else showAlert(res.message || 'Could not create advertisement', 'error');
+    try {
+      const res = await advertisingService.adminCreate({
+        portfolio_id: portfolioId,
+        title: title.trim(),
+        caption,
+        media_type: mediaType,
+        media_urls: mediaType === 'image' ? mediaUrls : [],
+        media_url: mediaType === 'image' ? mediaUrls[0] ?? null : null,
+        youtube_url: mediaType === 'video' ? youtubeUrl : null,
+        cta_label: ctaLabel,
+        destination_url: destinationUrl || null,
+        placement: 'homepage',
+        is_featured: featured,
+        publish: shouldPublish,
+      });
+      if (res.success) {
+        showAlert('Advertisement created successfully', 'success');
+        setCreateOpen(false);
+        resetCreateForm();
+        await load();
+      } else {
+        setFormError(res.message || 'Could not create advertisement. Please try again.');
+      }
+    } catch (error) {
+      setFormError(getErrorMessage(error, 'Could not create advertisement. Please try again.'));
+    } finally {
+      setActing(false);
+    }
   };
+
+  const previewUrl = mediaUrls[0] ?? null;
 
   return (
     <div className="space-y-6 px-4 py-6 sm:px-6 lg:px-8">
@@ -274,24 +376,72 @@ export default function AdminAdvertisementsPage() {
 
       <Modal
         isOpen={createOpen}
-        onClose={() => setCreateOpen(false)}
+        onClose={() => { setCreateOpen(false); setFormError(null); }}
         title="Create advertisement"
         subtitle="Create and optionally publish on behalf of a business"
-        size="md"
+        size="xl"
         footer={
           <>
-            <Button variant="outline" onClick={() => setCreateOpen(false)}>Cancel</Button>
-            <Button isLoading={acting} onClick={() => void createForBusiness()}><Plus size={15} /> Create advertisement</Button>
+            <Button variant="outline" onClick={() => { setCreateOpen(false); setFormError(null); }}>Cancel</Button>
+            <Button isLoading={acting} disabled={uploadingImages || loadingBusinesses} onClick={() => void createForBusiness()}><Plus size={15} /> Create advertisement</Button>
           </>
         }
       >
-        <div className="space-y-4">
-          <label className="block text-sm font-semibold text-gray-700">Business portfolio ID<input type="number" min="1" value={portfolioId} onChange={(e) => setPortfolioId(e.target.value)} className="mt-1.5 w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-sm" /></label>
-          <label className="block text-sm font-semibold text-gray-700">Title<input value={title} onChange={(e) => setTitle(e.target.value)} className="mt-1.5 w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-sm" /></label>
-          <label className="block text-sm font-semibold text-gray-700">Caption<textarea value={caption} onChange={(e) => setCaption(e.target.value)} className="mt-1.5 min-h-24 w-full rounded-xl border border-gray-200 p-3 text-sm" /></label>
-          <label className="block text-sm font-semibold text-gray-700">Image URL<input value={mediaUrl} onChange={(e) => setMediaUrl(e.target.value)} className="mt-1.5 w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-sm" placeholder="https://..." /></label>
-          <label className="flex items-center gap-2 text-sm text-gray-700"><input type="checkbox" checked={shouldPublish} onChange={(e) => setShouldPublish(e.target.checked)} /> Publish immediately</label>
-          <label className="flex items-center gap-2 text-sm text-gray-700"><input type="checkbox" checked={featured} onChange={(e) => setFeatured(e.target.checked)} /> Mark as featured</label>
+        {formError && <p role="alert" className="mb-5 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">{formError}</p>}
+        <div className="grid gap-5 lg:grid-cols-[1fr_320px]">
+          <div className="space-y-4">
+            <label className="block text-sm font-semibold text-gray-700">
+              Business
+              <select value={selectedBusinessId} onChange={(e) => setSelectedBusinessId(e.target.value)} disabled={loadingBusinesses || Boolean(businessLoadError)} className={`mt-1.5 ${inputClass}`}>
+                <option value="">{loadingBusinesses ? 'Loading businesses...' : 'Select a business'}</option>
+                {businesses.map((business) => <option key={business.id} value={business.id}>{business.business_name}{business.owner?.email ? ` — ${business.owner.email}` : ''}</option>)}
+              </select>
+              {businessLoadError && <span className="mt-1 block text-xs text-red-600">{businessLoadError} <button type="button" className="font-semibold underline" onClick={() => setBusinessLoadVersion((version) => version + 1)}>Retry</button></span>}
+              {!loadingBusinesses && !businessLoadError && businessesLoaded && businesses.length === 0 && <span className="mt-1 block text-xs text-gray-500">No businesses are available.</span>}
+            </label>
+            <label className="block text-sm font-semibold text-gray-700">Title<input value={title} onChange={(e) => setTitle(e.target.value)} className={`mt-1.5 ${inputClass}`} placeholder="Promotion title" /></label>
+            <label className="block text-sm font-semibold text-gray-700">Caption<textarea value={caption} onChange={(e) => setCaption(e.target.value)} className={`mt-1.5 min-h-24 ${inputClass}`} placeholder="Tell visitors what makes this offer special" /></label>
+            <div className="grid grid-cols-2 gap-3">
+              <label className="text-sm font-semibold text-gray-700">Media type<select value={mediaType} onChange={(e) => setMediaType(e.target.value as 'image' | 'video')} className={`mt-1.5 ${inputClass}`}><option value="image">Image gallery</option><option value="video">YouTube video</option></select></label>
+              <label className="text-sm font-semibold text-gray-700">Button label<input value={ctaLabel} onChange={(e) => setCtaLabel(e.target.value)} className={`mt-1.5 ${inputClass}`} /></label>
+            </div>
+            {mediaType === 'image' ? (
+              <>
+                <label className={`flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-[#C9A84C]/50 bg-[#FDFAF3] px-4 py-5 text-sm font-semibold text-[#B8962E] ${uploadingImages || mediaUrls.length >= 10 ? 'cursor-not-allowed opacity-60' : ''}`}>
+                  <Upload size={16} /> {uploadingImages ? 'Uploading images...' : `Add images (${mediaUrls.length}/10)`}
+                  <input type="file" accept="image/jpeg,image/png,image/webp" multiple disabled={uploadingImages || mediaUrls.length >= 10} className="hidden" onChange={(e) => { const files = Array.from(e.target.files ?? []).slice(0, 10 - mediaUrls.length); void uploadImages(files); e.target.value = ''; }} />
+                </label>
+                {mediaUrls.length > 0 && <div className="grid grid-cols-5 gap-2">{mediaUrls.map((url, index) => <div key={`${url}-${index}`} className="relative aspect-square overflow-hidden rounded-lg border border-gray-200">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={url} alt={`Advertisement image ${index + 1}`} className="h-full w-full object-cover" />
+                  <button type="button" onClick={() => setMediaUrls((current) => current.filter((_, currentIndex) => currentIndex !== index))} aria-label={`Remove image ${index + 1}`} className="absolute right-1 top-1 rounded-full bg-white/90 p-1 text-gray-700 shadow"><X size={13} /></button>
+                </div>)}</div>}
+              </>
+            ) : (
+              <label className="block text-sm font-semibold text-gray-700">YouTube link<input value={youtubeUrl} onChange={(e) => setYoutubeUrl(e.target.value)} className={`mt-1.5 ${inputClass}`} placeholder="https://youtube.com/watch?v=..." /></label>
+            )}
+            <label className="block text-sm font-semibold text-gray-700">Destination URL<input value={destinationUrl} onChange={(e) => setDestinationUrl(e.target.value)} className={`mt-1.5 ${inputClass}`} placeholder="https://..." /></label>
+            <div className="flex flex-wrap gap-5">
+              <label className="flex items-center gap-2 text-sm text-gray-700"><input type="checkbox" checked={shouldPublish} onChange={(e) => setShouldPublish(e.target.checked)} /> Publish immediately</label>
+              <label className="flex items-center gap-2 text-sm text-gray-700"><input type="checkbox" checked={featured} onChange={(e) => setFeatured(e.target.checked)} /> Mark as featured</label>
+            </div>
+          </div>
+          <aside>
+            <p className="mb-2 text-xs font-bold uppercase tracking-wide text-gray-400">Preview</p>
+            <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
+              <div className="aspect-[4/3] bg-gray-100">
+                {mediaType === 'video' && youtubeUrl ? (
+                  <iframe title="Advertisement preview" src={`https://www.youtube.com/embed/${youtubeUrl.match(/(?:v=|embed\/|youtu\.be\/|shorts\/)([\w-]{6,})/)?.[1] ?? ''}`} className="h-full w-full" />
+                ) : previewUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={previewUrl} alt="" className="h-full w-full object-cover" />
+                ) : (
+                  <div className="flex h-full items-center justify-center text-gray-300"><Megaphone size={40} /></div>
+                )}
+              </div>
+              <div className="p-4"><h3 className="font-bold text-gray-900">{title || 'Your promotion title'}</h3><p className="mt-1 line-clamp-3 text-sm text-gray-500">{caption || 'A compelling caption appears here.'}</p>{ctaLabel && <button type="button" className="mt-4 rounded-lg bg-[#C9A84C] px-4 py-2 text-sm font-semibold text-gray-900">{ctaLabel}</button>}</div>
+            </div>
+          </aside>
         </div>
       </Modal>
 

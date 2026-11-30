@@ -29,6 +29,7 @@ import {
   Star,
   SlidersHorizontal,
   Megaphone,
+  BriefcaseBusiness,
 } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -63,6 +64,7 @@ const navGroups: NavGroup[] = [
       { label: 'Permissions', href: '/admin/permissions', icon: KeyRound },
       { label: 'Portfolios', href: '/admin/portfolios', icon: Store },
       { label: 'Transactions', href: '/admin/transactions', icon: Receipt },
+      { label: 'Freelance Orders', href: '/admin/freelance', icon: BriefcaseBusiness },
     ],
   },
   {

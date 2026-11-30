@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
-import { ArrowRight, ExternalLink, Megaphone, Play, Sparkles } from "lucide-react";
+import { ArrowRight, ChevronLeft, ChevronRight, ExternalLink, Megaphone, Pause, Play, Sparkles } from "lucide-react";
+import { AdvertisementImageCarousel } from "@/components/advertising/AdvertisementImageCarousel";
 import { advertisingService } from "@/services/advertising.service";
 import type { Advertisement } from "@/types/advertising.types";
 
@@ -57,46 +57,44 @@ function BusinessByline({ ad }: { ad: Advertisement }) {
 }
 
 function AdvertisementVisual({ ad }: { ad: Advertisement }) {
-  const [imageFailed, setImageFailed] = useState(false);
   const youtubeId = ad.youtube_embed_id;
-  const imageUrl = youtubeId
-    ? `https://i.ytimg.com/vi/${encodeURIComponent(youtubeId)}/hqdefault.jpg`
+  const imageUrls = youtubeId
+    ? [`https://i.ytimg.com/vi/${encodeURIComponent(youtubeId)}/hqdefault.jpg`]
     : ad.media_type === "image"
-      ? ad.media_urls?.find((url) => url.trim()) || ad.media_url
-      : null;
+      ? ad.media_urls?.filter((url) => url.trim()).length
+        ? ad.media_urls.filter((url) => url.trim())
+        : ad.media_url ? [ad.media_url] : []
+      : [];
   const isVideo = ad.media_type === "video" || Boolean(youtubeId);
+  const fallback = (
+    <div className="absolute inset-0 overflow-hidden bg-[radial-gradient(ellipse_at_75%_25%,rgba(201,168,76,0.28),transparent_38%),linear-gradient(135deg,#151923_0%,#20241f_55%,#11141a_100%)]">
+      <span className="ad-visual-orbit absolute -left-12 top-1/4 size-44 rounded-full bg-[#c9a84c]/20 blur-3xl" />
+      <span className="ad-visual-orbit ad-visual-orbit--delay absolute -right-10 -top-14 size-52 rounded-full bg-[#6d8e86]/25 blur-3xl" />
+      <span className="absolute inset-0 bg-gradient-to-br from-white/[0.04] via-transparent to-black/20" />
+      <div className="relative z-10 flex h-full flex-col items-center justify-center gap-3 text-white">
+        <span className="flex size-16 items-center justify-center rounded-2xl border border-white/15 bg-white/[0.07] shadow-xl backdrop-blur-sm">
+          {isVideo ? <Play size={26} fill="currentColor" /> : <Sparkles size={26} />}
+        </span>
+        <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-white/75">
+          {isVideo ? "Video promotion" : "Featured offer"}
+        </span>
+      </div>
+    </div>
+  );
 
   return (
     <div className="relative h-full w-full overflow-hidden bg-[#12151b]">
-      {imageUrl && !imageFailed ? (
-        <Image
-          src={imageUrl}
-          alt=""
-          fill
-          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 40vw"
-          unoptimized
-          className="ad-visual-image object-cover transition duration-700 ease-out group-hover:scale-[1.04]"
-          onError={() => setImageFailed(true)}
-        />
-      ) : (
-        <div className="absolute inset-0 overflow-hidden bg-[radial-gradient(ellipse_at_75%_25%,rgba(201,168,76,0.28),transparent_38%),linear-gradient(135deg,#151923_0%,#20241f_55%,#11141a_100%)]">
-          <span className="ad-visual-orbit absolute -left-12 top-1/4 size-44 rounded-full bg-[#c9a84c]/20 blur-3xl" />
-          <span className="ad-visual-orbit ad-visual-orbit--delay absolute -right-10 -top-14 size-52 rounded-full bg-[#6d8e86]/25 blur-3xl" />
-          <span className="absolute inset-0 bg-gradient-to-br from-white/[0.04] via-transparent to-black/20" />
-          <div className="relative z-10 flex h-full flex-col items-center justify-center gap-3 text-white">
-            <span className="flex size-16 items-center justify-center rounded-2xl border border-white/15 bg-white/[0.07] shadow-xl backdrop-blur-sm">
-              {isVideo ? <Play size={26} fill="currentColor" /> : <Sparkles size={26} />}
-            </span>
-            <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-white/75">
-              {isVideo ? "Video promotion" : "Featured offer"}
-            </span>
-          </div>
-        </div>
-      )}
-      {imageUrl && !imageFailed && (
+      <AdvertisementImageCarousel
+        key={ad.id}
+        urls={imageUrls}
+        alt=""
+        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 40vw"
+        fallback={fallback}
+      />
+      {imageUrls.length > 0 && (
         <span className="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-black/10" />
       )}
-      {isVideo && imageUrl && !imageFailed && (
+      {isVideo && imageUrls.length > 0 && (
         <span className="absolute inset-0 flex items-center justify-center">
           <span className="flex size-14 items-center justify-center rounded-full border border-white/45 bg-black/35 text-white shadow-lg backdrop-blur-sm transition-transform group-hover:scale-105">
             <Play size={23} fill="currentColor" aria-hidden="true" />
@@ -202,56 +200,6 @@ function LandingHero({ ad }: { ad: Advertisement }) {
   );
 }
 
-function LandingGridCard({ ad }: { ad: Advertisement }) {
-  return (
-    <article className="ad-grid-card group overflow-hidden rounded-3xl border border-[var(--border-color)] bg-[var(--surface)] shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-[0_16px_40px_rgba(0,0,0,0.12)]">
-      <Link
-        href={`/advertisements/${ad.id}`}
-        aria-label={`View advertisement: ${ad.title}`}
-        className="group relative block aspect-[16/10] overflow-hidden bg-[#12151b]"
-      >
-        <AdvertisementVisual ad={ad} />
-        <span className="absolute left-3 top-3">
-          <SponsoredBadge />
-        </span>
-      </Link>
-      <div className="p-5">
-        <BusinessByline ad={ad} />
-        <h3 className="mt-4 line-clamp-2 min-h-12 text-lg font-semibold leading-snug text-[var(--foreground)]">
-          <Link href={`/advertisements/${ad.id}`} className="transition-colors hover:text-[var(--color-primary)]">
-            {ad.title}
-          </Link>
-        </h3>
-        {ad.caption && (
-          <p className="mt-2 line-clamp-2 min-h-10 text-sm leading-5 text-[var(--muted-foreground)]">
-            {ad.caption}
-          </p>
-        )}
-        <div className="mt-4 flex items-center justify-between gap-3">
-          <Link
-            href={`/advertisements/${ad.id}`}
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--foreground)] transition-colors hover:text-[var(--color-primary)]"
-          >
-            View details
-            <ArrowRight size={15} aria-hidden="true" />
-          </Link>
-          {ad.target_url && (
-            <a
-              href={ad.target_url}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={ad.cta_label || "Open advertiser link"}
-              className="flex size-9 shrink-0 items-center justify-center rounded-full border border-[var(--border-color)] text-[var(--muted-foreground)] transition hover:border-[#c9a84c]/50 hover:text-[var(--color-primary)]"
-            >
-              <ExternalLink size={15} aria-hidden="true" />
-            </a>
-          )}
-        </div>
-      </div>
-    </article>
-  );
-}
-
 function DashboardAdCard({ ad, wide = false }: { ad: Advertisement; wide?: boolean }) {
   const articleClassName = wide
     ? "group grid min-h-[172px] grid-cols-[104px_minmax(0,1fr)] overflow-hidden rounded-2xl border border-[var(--border-color)] bg-[var(--surface)] shadow-sm transition hover:border-[#c9a84c]/35 hover:shadow-md sm:grid-cols-[190px_minmax(0,1fr)]"
@@ -309,6 +257,12 @@ export function FeaturedAdvertisements({
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
   const [requestAttempt, setRequestAttempt] = useState(0);
+  const [activeAdIndex, setActiveAdIndex] = useState(0);
+  const [dashboardPage, setDashboardPage] = useState(0);
+  const [isHovered, setIsHovered] = useState(false);
+  const [hasFocus, setHasFocus] = useState(false);
+  const [isManuallyPaused, setIsManuallyPaused] = useState(false);
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -317,7 +271,19 @@ export function FeaturedAdvertisements({
       .carousel(10)
       .then((response) => {
         if (cancelled) return;
-        setAds(response.data?.advertisements ?? response.data?.ads ?? []);
+        if (!response.success) {
+          console.error("Unable to load featured advertisements.", response.message);
+          setAds([]);
+          setLoadError(true);
+          return;
+        }
+        const loadedAds = response.data?.advertisements ?? response.data?.ads ?? [];
+        setAds(loadedAds);
+        setActiveAdIndex(0);
+        const dashboardPages = Math.ceil(loadedAds.length / 2);
+        setDashboardPage(variant === "dashboard" && dashboardPages > 1
+          ? Math.floor(Math.random() * dashboardPages)
+          : 0);
       })
       .catch((error: unknown) => {
         if (cancelled) return;
@@ -332,19 +298,61 @@ export function FeaturedAdvertisements({
     return () => {
       cancelled = true;
     };
-  }, [requestAttempt]);
+  }, [requestAttempt, variant]);
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const updatePreference = () => setPrefersReducedMotion(mediaQuery.matches);
+    updatePreference();
+    mediaQuery.addEventListener("change", updatePreference);
+    return () => mediaQuery.removeEventListener("change", updatePreference);
+  }, []);
+
+  useEffect(() => {
+    if (
+      variant !== "landing" ||
+      loading ||
+      ads.length < 2 ||
+      isHovered ||
+      hasFocus ||
+      isManuallyPaused ||
+      prefersReducedMotion
+    ) {
+      return;
+    }
+
+    const timer = window.setInterval(() => {
+      setActiveAdIndex((index) => (index + 1) % ads.length);
+    }, 8000);
+    return () => window.clearInterval(timer);
+  }, [ads.length, hasFocus, isHovered, isManuallyPaused, loading, prefersReducedMotion, variant]);
 
   const retry = () => {
     setLoading(true);
     setLoadError(false);
+    setIsManuallyPaused(false);
     setRequestAttempt((attempt) => attempt + 1);
   };
+
+  const dashboardPageCount = Math.ceil(ads.length / 2);
+  const dashboardAds = ads.slice(dashboardPage * 2, dashboardPage * 2 + 2);
 
   if (!loading && ads.length === 0 && !loadError) return null;
 
   if (variant === "dashboard") {
     return (
-      <section className="w-full py-4 sm:py-6" aria-labelledby="dashboard-featured-ads">
+      <section
+        className="w-full py-4 sm:py-6"
+        aria-labelledby="dashboard-featured-ads"
+        onMouseEnter={() => setIsHovered(true)}
+        onMouseLeave={() => setIsHovered(false)}
+        onFocusCapture={() => setHasFocus(true)}
+        onBlurCapture={(event) => {
+          if (!(event.relatedTarget instanceof Node) || !event.currentTarget.contains(event.relatedTarget)) {
+            setHasFocus(false);
+          }
+        }}
+      >
         <div className="mx-auto max-w-7xl">
           <header className="mb-4 flex items-end justify-between gap-4">
             <div>
@@ -370,11 +378,40 @@ export function FeaturedAdvertisements({
           ) : loadError ? (
             <AdvertisementLoadError onRetry={retry} />
           ) : (
-            <div className={`grid gap-3 ${ads.length > 1 ? "md:grid-cols-2" : ""}`}>
-              {ads.slice(0, 2).map((ad) => (
-                <DashboardAdCard key={ad.id} ad={ad} wide={ads.length === 1} />
-              ))}
-            </div>
+            <>
+              <div className={`grid gap-3 ${dashboardAds.length > 1 ? "md:grid-cols-2" : ""}`}>
+                {dashboardAds.map((ad) => (
+                  <DashboardAdCard
+                    key={ad.id}
+                    ad={ad}
+                    wide={dashboardAds.length === 1}
+                  />
+                ))}
+              </div>
+              {dashboardPageCount > 1 && (
+                <div className="mt-4 flex items-center justify-center gap-4">
+                  <button
+                    type="button"
+                    onClick={() => setDashboardPage((page) => page - 1)}
+                    disabled={dashboardPage === 0}
+                    aria-label="Previous sponsored offers"
+                    className="rounded-full border border-[var(--border-color)] bg-[var(--surface)] p-2 text-[var(--foreground)] transition hover:border-[#c9a84c]/50 disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    <ChevronLeft size={18} />
+                  </button>
+                  <span className="text-xs text-[var(--muted-foreground)]">Offers {dashboardPage + 1} of {dashboardPageCount}</span>
+                  <button
+                    type="button"
+                    onClick={() => setDashboardPage((page) => Math.min(dashboardPageCount - 1, page + 1))}
+                    disabled={dashboardPage >= dashboardPageCount - 1}
+                    aria-label="Next sponsored offers"
+                    className="rounded-full border border-[var(--border-color)] bg-[var(--surface)] p-2 text-[var(--foreground)] transition hover:border-[#c9a84c]/50 disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    <ChevronRight size={18} />
+                  </button>
+                </div>
+              )}
+            </>
           )}
         </div>
       </section>
@@ -382,7 +419,17 @@ export function FeaturedAdvertisements({
   }
 
   return (
-    <section className="relative overflow-hidden bg-[var(--surface-muted)] py-14 sm:py-18 lg:py-20">
+    <section
+      className="relative overflow-hidden bg-[var(--surface-muted)] py-14 sm:py-18 lg:py-20"
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+      onFocusCapture={() => setHasFocus(true)}
+      onBlurCapture={(event) => {
+        if (!(event.relatedTarget instanceof Node) || !event.currentTarget.contains(event.relatedTarget)) {
+          setHasFocus(false);
+        }
+      }}
+    >
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <header className="mb-7 flex flex-wrap items-end justify-between gap-4 sm:mb-9">
           <div className="max-w-2xl">
@@ -409,13 +456,46 @@ export function FeaturedAdvertisements({
         ) : loadError ? (
           <AdvertisementLoadError onRetry={retry} />
         ) : (
-          <div className="space-y-5">
-            <LandingHero ad={ads[0]} />
+          <div>
+            <LandingHero ad={ads[activeAdIndex] ?? ads[0]} />
             {ads.length > 1 && (
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {ads.slice(1, 4).map((ad) => (
-                  <LandingGridCard key={ad.id} ad={ad} />
-                ))}
+              <div className="mt-4 flex items-center justify-center gap-4">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveAdIndex((index) => (index - 1 + ads.length) % ads.length);
+                    setIsManuallyPaused(true);
+                  }}
+                  aria-label="Previous sponsored offer"
+                  className="rounded-full border border-[var(--border-color)] bg-[var(--surface)] p-2 text-[var(--foreground)] transition hover:border-[#c9a84c]/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c9a84c]"
+                >
+                  <ChevronLeft size={20} />
+                </button>
+                <span className="min-w-16 text-center text-sm font-medium text-[var(--muted-foreground)]">
+                  {activeAdIndex + 1} / {ads.length}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveAdIndex((index) => (index + 1) % ads.length);
+                    setIsManuallyPaused(true);
+                  }}
+                  aria-label="Next sponsored offer"
+                  className="rounded-full border border-[var(--border-color)] bg-[var(--surface)] p-2 text-[var(--foreground)] transition hover:border-[#c9a84c]/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c9a84c]"
+                >
+                  <ChevronRight size={20} />
+                </button>
+                {!prefersReducedMotion && (
+                  <button
+                    type="button"
+                    onClick={() => setIsManuallyPaused((paused) => !paused)}
+                    aria-label={isManuallyPaused ? "Resume automatic sponsored offers" : "Pause automatic sponsored offers"}
+                    aria-pressed={isManuallyPaused}
+                    className="rounded-full border border-[var(--border-color)] bg-[var(--surface)] p-2 text-[var(--foreground)] transition hover:border-[#c9a84c]/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c9a84c]"
+                  >
+                    {isManuallyPaused ? <Play size={17} /> : <Pause size={17} />}
+                  </button>
+                )}
               </div>
             )}
           </div>
