@@ -109,6 +109,7 @@ export interface SiteContact {
   twitter_url: string;
   linkedin_url: string;
   instagram_url: string;
+  tiktok_url: string;
 }
 
 /**
@@ -126,6 +127,7 @@ export const DEFAULT_SITE_CONTACT: SiteContact = {
   twitter_url: 'https://twitter.com/remonode',
   linkedin_url: 'https://linkedin.com/company/remonode',
   instagram_url: 'https://instagram.com/remonode',
+  tiktok_url: '',
 };
 
 export interface AdminPlatformSettings {

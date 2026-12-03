@@ -10,7 +10,6 @@ import {
   CheckCircle2,
   Gift,
   MessageCircle,
-  Twitter,
   Facebook,
   Loader2,
   ChevronRight,
@@ -21,6 +20,7 @@ import {
   CalendarDays,
   ChevronLeft,
 } from 'lucide-react';
+import { XBrandIcon } from '@/components/shared/XBrandIcon';
 import { referralService } from '@/services/referral.service';
 import { useAuth } from '@/hooks/useAuth';
 import { Toast } from '@/utils/toast.utils';
@@ -397,7 +397,7 @@ export default function ReferralPage() {
                   className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[#C9A84C]/10 text-[#C9A84C] transition-colors hover:bg-[#C9A84C]/20"
                   title="Share on Twitter/X"
                 >
-                  <Twitter size={16} />
+                  <XBrandIcon size={16} />
                 </a>
                 <a
                   href={shareUrls.facebook(referralUrl)}

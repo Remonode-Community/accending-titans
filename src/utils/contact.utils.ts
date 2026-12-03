@@ -29,6 +29,7 @@ export function socialLinks(contact: SiteContact): {
       { key: 'twitter_url', href: contact.twitter_url, label: 'Twitter' },
       { key: 'linkedin_url', href: contact.linkedin_url, label: 'LinkedIn' },
       { key: 'instagram_url', href: contact.instagram_url, label: 'Instagram' },
+      { key: 'tiktok_url', href: contact.tiktok_url, label: 'TikTok' },
     ] as const
   ).filter((link) => link.href.trim() !== '');
 }

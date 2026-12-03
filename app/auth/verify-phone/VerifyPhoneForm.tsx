@@ -363,11 +363,6 @@ export function VerifyPhoneForm() {
           </div>
         </div>
 
-        {/* Bottom security note */}
-        <p className="mt-5 text-center text-xs text-gray-400">
-          Secured with enterprise-grade encryption
-        </p>
-
       </div>
     </div>
   );

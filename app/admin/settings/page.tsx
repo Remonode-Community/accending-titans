@@ -200,7 +200,7 @@ export default function AdminSettingsPage() {
 
         setSettings((current) => ({
           ...current,
-          contact: loaded,
+          contact: { ...DEFAULT_SITE_CONTACT, ...loaded },
           // Older backends omit `landing`/`documents`; keep the defaults then.
           ...(loadedLanding ? { landing: loadedLanding } : {}),
           ...(loadedDocuments ? { documents: loadedDocuments } : {}),
@@ -443,6 +443,7 @@ export default function AdminSettingsPage() {
                 {renderTextField('contact.twitter_url', 'Twitter / X URL', 'https://x.com/...')}
                 {renderTextField('contact.linkedin_url', 'LinkedIn URL', 'https://linkedin.com/company/...')}
                 {renderTextField('contact.instagram_url', 'Instagram URL', 'https://instagram.com/...')}
+                {renderTextField('contact.tiktok_url', 'TikTok URL', 'https://www.tiktok.com/@...')}
               </div>
             </div>
             {!contactLoaded && (

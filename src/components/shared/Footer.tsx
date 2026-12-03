@@ -1,9 +1,11 @@
 'use client';
 
 import Link from 'next/link';
-import { Mail, Phone, MapPin, Facebook, Twitter, Linkedin, Instagram } from 'lucide-react';
+import { Mail, Phone, MapPin, Facebook, Linkedin, Instagram } from 'lucide-react';
 import { useSiteContact } from '@/contexts/SiteContactContext';
 import { mailtoHref, whatsappHref } from '@/utils/contact.utils';
+import { TikTokBrandIcon } from './TikTokBrandIcon';
+import { XBrandIcon } from './XBrandIcon';
 
 export function Footer() {
   const currentYear = new Date().getFullYear();
@@ -15,9 +17,10 @@ export function Footer() {
 
   const socials = [
     { href: contact.facebook_url, label: 'Facebook', Icon: Facebook },
-    { href: contact.twitter_url, label: 'Twitter', Icon: Twitter },
+    { href: contact.twitter_url, label: 'Twitter', Icon: XBrandIcon },
     { href: contact.linkedin_url, label: 'LinkedIn', Icon: Linkedin },
     { href: contact.instagram_url, label: 'Instagram', Icon: Instagram },
+    { href: contact.tiktok_url, label: 'TikTok', Icon: TikTokBrandIcon },
   ].filter((social) => social.href.trim() !== '');
 
   return (

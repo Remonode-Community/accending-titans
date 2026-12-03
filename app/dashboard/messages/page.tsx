@@ -183,11 +183,14 @@ export default function MessagesPage() {
       }
 
       const order = response.data.order;
-      if (order.buyer?.id === user?.id) {
+      if (order.status === 'awaiting_payment' && order.buyer?.id === user?.id) {
         const payment = await freelanceService.initializePayment(order.id);
         if (!payment.success || !payment.data?.authorization_url) {
           await loadConversation(activeId);
-          throw new Error('The offer is accepted, but payment is still required. Open Project orders to retry Paystack checkout.');
+          setError(
+            `${payment.message || 'Could not open Paystack checkout.'} The order is still awaiting payment. Retry from Project orders.`,
+          );
+          return;
         }
         window.location.assign(payment.data.authorization_url);
         return;
@@ -370,7 +373,11 @@ export default function MessagesPage() {
                     <article key={offer.id} className="mx-auto max-w-xl rounded-2xl border border-[#C9A84C]/40 bg-transparent p-4">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <p className="font-semibold text-gray-900 dark:text-gray-100">Offer · revision {offer.revision}</p>
-                        <span className="rounded-full bg-transparent px-2.5 py-1 text-xs font-medium capitalize text-gray-600 dark:text-gray-300">{offer.status}</span>
+                        <span className="rounded-full bg-transparent px-2.5 py-1 text-xs font-medium capitalize text-gray-600 dark:text-gray-300">
+                          {offer.status === 'accepted' && offer.order_status === 'awaiting_payment'
+                            ? 'accepted · payment pending'
+                            : offer.status}
+                        </span>
                       </div>
                       <p className="mt-2 text-sm font-bold text-[#9A7620] dark:text-[#E2C56A]">
                         {offer.currency} {(offer.amount_minor / 100).toLocaleString()}
